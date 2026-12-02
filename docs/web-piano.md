@@ -6,7 +6,7 @@ revisionare. Le regole di lavoro stanno in `AGENTS.md`, il quadro d'insieme in
 
 Stato: **bozza**. La fase 2 va rivista dopo aver esaminato il mockup HTML.
 
-**Dove siamo:** fatti i task da 1.1 a 1.3. Il prossimo è l'1.4, dopo il merge del container.
+**Dove siamo:** fatti i task da 1.1 a 1.4. La fase 2 parte dopo il merge dei controlli.
 
 ## Come si legge
 
@@ -33,12 +33,12 @@ Playwright in TypeScript.
   cartella: quelli di `web` sono in `web/tests/`.
 - **Per la revisione:** `package-lock.json` è generato da npm, è lungo e non si legge riga per riga.
 
-### 1.4 Controlli sulla PR
+### 1.4 Controlli sulla PR (fatto)
 
 - **PR:** `chore(web): run web checks on pull requests`, branch `chore/web-ci-checks`
 - **Contenuto:** GitHub Action con unit test, coverage, controllo dei tipi, lint e formattazione di
-  `web`. Gli strumenti di lint e formattazione si scelgono qui (sono dipendenze da approvare),
-  verificando che funzionino con TypeScript 7. I comandi partono da `web/`. Un controllo
+  `web`, nel file `.github/workflows/web.yml`. Per lint e formattazione si usa Biome, che non
+  dipende dal pacchetto TypeScript. I comandi partono da `web/`. Un controllo
   obbligatorio non va filtrato per cartella a livello di workflow: quando il workflow viene saltato,
   il controllo resta in attesa e blocca il merge.
 - **Finito quando:** un test che fallisce rende rossa la PR. L'admin aggiunge poi il nuovo controllo
