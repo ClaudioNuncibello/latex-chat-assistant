@@ -6,7 +6,7 @@ revisionare. Le regole di lavoro stanno in `AGENTS.md`, il quadro d'insieme in
 
 Stato: **bozza**. La fase 2 segue il mockup `docs/scheletro_chat.html`.
 
-**Dove siamo:** fatta la fase 1 e il task 2.1. Il prossimo è il 2.2.
+**Dove siamo:** fatti la fase 1 e i task 2.1 e 2.2. Il prossimo è il 2.3.
 
 ## Come si legge
 
@@ -55,7 +55,7 @@ le risposte sono finte finché non c'è la pipeline.
 | Task | Branch e titolo della PR | Contenuto | Finito quando |
 |---|---|---|---|
 | 2.1 Layout (fatto) | `feat/web-page-layout`<br>`feat(web): add page layout` | area mascotte, area chat con la barra del titolo, colori e versione per telefono | le aree sono disposte come nel mockup |
-| 2.2 Chat | `feat/web-chat-skeleton`<br>`feat(web): add static chat area` | storico vuoto e casella di testo con il prompt `❯` | gli elementi si vedono e hanno un unit test |
+| 2.2 Chat (fatto) | nella PR del 2.1 | storico vuoto e casella di testo con il prompt `❯` | gli elementi si vedono e hanno un unit test |
 | 2.3 Messaggi | `feat/web-chat-messages`<br>`feat(web): add chat messages` | invio con Invio, messaggi dell'utente, del bot e di sistema, risposta finta | il testo inviato compare nello storico con una risposta |
 | 2.4 Codice | `feat/web-latex-block`<br>`feat(web): add latex code block` | blocco con il codice LaTeX e pulsante «copia» | «copia» mette il codice negli appunti |
 | 2.5 Comandi | `feat/web-chat-commands`<br>`feat(web): add chat commands` | `/help`, `/clear`, frecce su e giù per i messaggi precedenti | ogni comando ha il suo test |
@@ -63,6 +63,9 @@ le risposte sono finte finché non c'è la pipeline.
 | 2.7 Loader | `feat/web-loader`<br>`feat(web): add ascii loader` | schermata iniziale, poi saluto in chat | il loader sparisce e compare il saluto |
 | 2.8 Controlli | `feat/web-controls-skeleton`<br>`feat(web): add static model controls` | selettore del backend, indicatore di stato, «annulla», «rigenera» | gli elementi si vedono e hanno un unit test |
 | 2.9 Documento | `feat/web-document-skeleton`<br>`feat(web): add static document panel` | spazio per l'anteprima, download di PDF e `.tex`, vista del sorgente | come sopra |
+
+**Eccezione:** i task 2.1 e 2.2 stanno in una sola PR, `feat(web): add page layout and static chat area`,
+branch `feat/web-page-layout`, per vedere subito la pagina con la sua chat.
 
 L'ordine è quello della tabella. Il mockup non mostra controlli del modello e documento, richiesti
 dalla specifica: **la loro posizione va decisa prima del 2.8**.
