@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>latex-assistant</title>
+
+<style>
+  html, body { height: 100%; margin: 0; background: #0a0705; overflow: hidden; }
+  #app { display: flex; height: 100vh; height: 100dvh; color: #f0dcc4;
+         font: 15px/1.55 ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace; }
+
+  /* ---------- sinistra: mascotte ---------- */
+  #mascot { position: relative; flex: 0 0 40%; border-right: 1px solid rgba(226,96,38,.18); overflow: hidden; }
+  #mascot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #mascot::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                   background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.65)); }
+
+  /* ---------- destra: chat stile terminale ---------- */
+  #term { flex: 1; min-width: 0; display: flex; flex-direction: column;
+          background: linear-gradient(180deg, #0d0906, #0a0705); }
+  #term .bar { padding: 10px 16px; font-size: 12px; letter-spacing: .04em; color: #b8825a;
+               border-bottom: 1px solid rgba(226,96,38,.18); user-select: none; }
+  #term .bar .dots { color: #7a2a14; margin-right: 10px; letter-spacing: .2em; }
+  #log { flex: 1; overflow-y: auto; padding: 16px 18px 8px; scrollbar-width: thin; scrollbar-color: #5a2414 transparent; }
+  .line { white-space: pre-wrap; word-break: break-word; margin: 0 0 .35em; }
+  .line.user { color: #ffbe5a; }
+  .line.user::before { content: "❯ "; color: #e2602a; }
+  .line.bot::before  { content: "λ "; color: #e2602a; }
+  .line.sys { color: #b8825a; }
+  .code { display: flex; align-items: flex-start; gap: 12px; margin: .2em 0 .9em 1.4em; padding: 8px 12px;
+          background: rgba(255,255,255,.04); border-left: 2px solid #e2602a; }
+  .code code { flex: 1; color: #ffd9a0; white-space: pre-wrap; word-break: break-all; }
+  .code button { background: none; border: 1px solid rgba(226,96,38,.45); color: #e2a070; font: inherit; font-size: 12px;
+                 padding: 1px 8px; cursor: pointer; }
+  .code button:hover { background: rgba(226,96,38,.18); }
+  #prompt { display: flex; gap: 10px; align-items: center; padding: 10px 18px 16px;
+            border-top: 1px solid rgba(226,96,38,.18); }
+  #prompt label { color: #e2602a; }
+  #cmd { flex: 1; background: none; border: 0; outline: 0; color: #ffbe5a; font: inherit; caret-color: #ffbe5a; }
+  #cmd:disabled { opacity: .5; }
+
+  /* telefono: mascotte sopra, chat sotto */
+  @media (max-width: 800px) {
+    #app { flex-direction: column; }
+    #mascot { flex: 0 0 38%; border-right: 0; border-bottom: 1px solid rgba(226,96,38,.18); }
+    #app { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TEMA CONDIVISO: loader e mascotte usano gli stessi colori e caratteri.
+     ============================================================ -->
+<script>
+const THEME = {
+  bg:   "#0a0705",
+  font: 'ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace',
+  ramp: " .:-=+*#%@",                 // dal più vuoto al più pieno
+  // colori: [luminosità 0..1, [r, g, b]]
+  palette: [
+    [0.00, [ 22,  9,  7]],
+    [0.35, [122, 28, 18]],
+    [0.65, [226, 96, 38]],
+    [0.88, [255, 190, 90]],
+    [1.00, [255, 244, 214]],
+  ],
+  hash(n) {                           // numero pseudo-casuale 0..1 da un intero
+    n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4);
+    n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15);
+    return (n >>> 0) / 4294967296;
+  },
+  makeLUT(count) {                    // tabella di colori dalla palette
+    const P = THEME.palette, out = [];
+    for (let i = 0; i < count; i++) {
+      const v = i / (count - 1);
+      let c = P[P.length - 1][1];
+      for (let k = 1; k < P.length; k++) {
+        if (v <= P[k][0]) {
+          const [a, ca] = P[k - 1], [b, cb] = P[k], f = (v - a) / (b - a);
+          c = ca.map((x, j) => x + (cb[j] - x) * f);
+          break;
+        }
+      }
+      out.push(`rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`);
+    }
+    return out;
+  },
+};
+</script>
+
+<!-- ============================================================
+     LA PAGINA: mascotte a sinistra, chat a destra
+     ============================================================ -->
+<div id="app">
+  <section id="mascot" aria-hidden="true"><canvas id="mascot-canvas"></canvas></section>
+  <section id="term" aria-label="Chat">
+    <header class="bar"><span class="dots">● ● ●</span>latex-assistant <span style="opacity:.6">— chat</span></header>
+    <div id="log" role="log" aria-live="polite"></div>
+    <form id="prompt" autocomplete="off">
+      <label for="cmd">❯</label>
+      <input id="cmd" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Scrivi un messaggio">
+    </form>
+  </section>
+</div>
+
+<!-- ============================================================
+     LOADER (schermata iniziale) — stesso codice di prima
+     ============================================================ -->
+<div id="ascii-loader" aria-hidden="true"><canvas></canvas></div>
+<noscript><style>#ascii-loader{display:none !important}</style></noscript>
+<style>
+  #ascii-loader { position: fixed; inset: 0; z-index: 99999; background: #0a0705;
+                  transition: opacity .7s ease; }
+  #ascii-loader.done { opacity: 0; pointer-events: none; }
+  #ascii-loader canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script>
+(() => {
+  /* ---------- CONFIGURAZIONE: cambia qui ---------- */
+  const CONFIG = {
+    name:     "LATEX-\nASSISTANT", // la scritta che si compone (\n = vai a capo)
+    subtitle: "scrivi le tue espressioni in modo semplice",  // riga sotto il titolo ("" per toglierla)
+    minMs:    2800,               // durata minima dell'animazione
+    maxMs:    12000,              // sicurezza: dopo questo tempo mostra comunque la pagina
+    bg:       THEME.bg,
+    font:     THEME.font,
+    maskFont: '"Arial Black", "Helvetica Neue", Arial, sans-serif', // font usato per "scolpire" il nome
+    ramp:     THEME.ramp,
+    palette:  THEME.palette,
+  };
+  /* ------------------------------------------------- */
+
+  const root = document.getElementById("ascii-loader");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const params = new URLSearchParams(location.search);
+  // anteprima: aggiungi ?p=0.5 all'URL per bloccare il loader al 50%
+  const FREEZE = params.has("p") ? Math.min(1, Math.max(0, parseFloat(params.get("p")) || 0)) : null;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RAMP = CONFIG.ramp, RL = RAMP.length - 1;
+
+  document.documentElement.style.overflow = "hidden";   // niente scroll finché carica
+  let loaded = document.readyState === "complete";
+  addEventListener("load", () => { loaded = true; });
+
+  function finish() {
+    root.remove();
+    document.documentElement.classList.add("loader-done");
+    dispatchEvent(new CustomEvent("asciiloader:done"));   // la chat parte da qui
+  }
+
+  /* chi preferisce meno movimento: solo il nome fermo, poi dissolvenza */
+  if (reduced) {
+    canvas.remove();
+    root.style.cssText += ";display:flex;align-items:center;justify-content:center;" +
+      "color:#e2602a;white-space:pre;text-align:center;font:700 clamp(28px,8vw,72px) " + CONFIG.font;
+    root.textContent = CONFIG.name;
+    const hide = () => { root.classList.add("done"); setTimeout(finish, 750); };
+    loaded ? hide() : addEventListener("load", hide);
+    return;
+  }
+
+  const hash = THEME.hash;
+  const LUT_N = 48, LUT = THEME.makeLUT(LUT_N);
+
+  /* ---------- griglia di caratteri ---------- */
+  let W, H, dpr, cols, rows, cw, ch, fs, mask, rnd, dist, nameBottom, vignette;
+
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    fs = Math.max(7, Math.min(14, W / 100));
+    for (;;) {                             // tetto al numero di celle, per restare fluidi su schermi grandi
+      ctx.font = `${fs}px ${CONFIG.font}`;
+      cw = ctx.measureText("M").width;     // larghezza reale di un carattere
+      ch = Math.round(fs * 1.2);           // altezza della riga
+      cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+      if (cols * rows <= 9500) break;
+      fs += .5;
+    }
+
+    rnd = new Float32Array(cols * rows); dist = new Float32Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      rnd[i] = hash(i + 1);
+      const dx = (c + .5) / cols - .5, dy = ((r + .5) / rows - .5) * (rows * ch) / (cols * cw);
+      dist[i] = Math.min(1, Math.hypot(dx, dy) / .75);
+    }
+    buildMask();
+
+    vignette = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.hypot(W, H) * .6);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, "rgba(0,0,0,.75)");
+  }
+
+  /* disegna il nome su un canvas nascosto e misura quanto ogni cella è "piena" */
+  function buildMask() {
+    const MW = Math.ceil(cols * cw), MH = Math.ceil(rows * ch);
+    const off = document.createElement("canvas"); off.width = MW; off.height = MH;
+    const o = off.getContext("2d", { willReadFrequently: true });
+    const lines = CONFIG.name.split("\n");
+    let size = 100;
+    o.font = `900 ${size}px ${CONFIG.maskFont}`;
+    const widest = Math.max(...lines.map(l => o.measureText(l).width));
+    size = Math.min(size * (MW * .88) / widest, (MH * .42) / (lines.length * 1.12));
+    o.font = `900 ${size}px ${CONFIG.maskFont}`;
+    o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff";
+    const lh = size * 1.12;                                  // interlinea
+    const y0 = MH * .44 - lh * lines.length / 2 + lh / 2;    // centro della prima riga
+    o.strokeStyle = "#fff"; o.lineWidth = size * .022; o.lineJoin = "round";   // lettere più "piene"
+    lines.forEach((l, k) => { o.strokeText(l, MW / 2, y0 + k * lh); o.fillText(l, MW / 2, y0 + k * lh); });
+    nameBottom = y0 + (lines.length - 1) * lh + size * .5;
+
+    const data = o.getImageData(0, 0, MW, MH).data;
+    mask = new Float32Array(cols * rows);
+    const SX = 4, SY = 4;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      let acc = 0;
+      for (let sy = 0; sy < SY; sy++) for (let sx = 0; sx < SX; sx++) {
+        const x = Math.min(MW - 1, ((c + (sx + .5) / SX) * cw) | 0);
+        const y = Math.min(MH - 1, ((r + (sy + .5) / SY) * ch) | 0);
+        acc += data[(y * MW + x) * 4 + 3];
+      }
+      let m = acc / (SX * SY * 255);
+      m = Math.min(1, Math.max(0, (m - .15) / .6));   // contorni più netti
+      mask[r * cols + c] = m * m * (3 - 2 * m);
+    }
+  }
+
+  layout();
+  let resizeTimer;
+  addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 120); });
+
+  let px = -1e4, py = -1e4;                // il puntatore "accende" i caratteri vicini
+  addEventListener("pointermove", e => { px = e.clientX; py = e.clientY; });
+
+  /* ---------- ciclo di animazione ---------- */
+  const start = performance.now();
+  let last = start, p = 0, phase = "load", phaseStart = 0;
+
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const el = now - start, t = el / 1000;
+
+    /* progresso: reale (evento load) ma mai più veloce di minMs */
+    let target;
+    if (FREEZE !== null) target = FREEZE;
+    else {
+      const byTime = Math.min(1, el / CONFIG.minMs);
+      const ready = loaded || el > CONFIG.maxMs;
+      const fake = .9 * (1 - Math.exp(-el / 2200));
+      target = ready ? byTime : Math.min(fake, byTime, .92);
+    }
+    p = FREEZE !== null ? FREEZE : p + (target - p) * (1 - Math.exp(-dt * 5));
+
+    if (phase === "load" && FREEZE === null && target >= 1 && p > .99) { phase = "hold"; phaseStart = now; }
+    if (phase === "hold" && now - phaseStart > 750) { phase = "exit"; phaseStart = now; }
+    const exitT = phase === "exit" ? (now - phaseStart) / 900 : 0;
+    if (exitT > .35) root.classList.add("done");
+    if (exitT > 1.3) { finish(); return; }
+
+    /* sfondo */
+    ctx.fillStyle = CONFIG.bg; ctx.fillRect(0, 0, W, H);
+    ctx.font = `${fs}px ${CONFIG.font}`; ctx.textBaseline = "top"; ctx.textAlign = "left";
+
+    const tick = Math.floor(t * 14);       // i caratteri "tremolano" 14 volte al secondo
+    const R = Math.max(90, W * .08), usePtr = px > -1e3;
+    let lastCi = -1;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        if (exitT > 0 && rnd[i] < exitT) continue;        // dissolvenza finale a coriandoli
+
+        /* campo "plasma": somma di onde che si muovono */
+        const nx = c * cw / 150, ny = r * ch / 150;       // coordinate in pixel, così le onde non sono schiacciate
+        const f = (Math.sin(nx * 1.3 + t * .9) + Math.sin(ny * 1.6 - t * .7) +
+                   Math.sin((nx + ny) * .9 + t * .5) +
+                   Math.sin(Math.hypot(nx - W / 300, ny - H / 300) * 1.9 - t * 1.4) + 4) / 8;
+
+        /* quanto questa cella è già "sistemata" nel nome (0 = plasma, 1 = nome) */
+        let s = (p - (.55 * rnd[i] + .45 * dist[i]) * .7) / .25;
+        s = s < 0 ? 0 : s > 1 ? 1 : s; s = s * s * (3 - 2 * s);
+
+        const shimmer = .5 + .5 * Math.sin(t * 3 + rnd[i] * 40);
+        const tgt = .05 + .10 * f + mask[i] * (.78 + .22 * shimmer);
+        let b = f * .8 * (1 - s) + tgt * s;
+
+        if (usePtr) {
+          const dx = c * cw + cw / 2 - px, dy = r * ch + ch / 2 - py;
+          const d2 = (dx * dx + dy * dy) / (R * R);
+          if (d2 < 6) b += .45 * Math.exp(-d2);
+        }
+        b = b < 0 ? 0 : b > 1 ? 1 : b;
+
+        const jitter = (hash(i * 7919 + tick * 104729) - .5) * (1.2 * (1 - s) + .35);
+        let idx = Math.round(b * RL + jitter);
+        idx = idx < 0 ? 0 : idx > RL ? RL : idx;
+        if (idx === 0) continue;
+
+        const ci = Math.round(b * (LUT_N - 1));
+        if (ci !== lastCi) { ctx.fillStyle = LUT[ci]; lastCi = ci; }
+        ctx.fillText(RAMP[idx], c * cw, r * ch);
+      }
+    }
+
+    /* vignettatura */
+    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+
+    /* testo nitido sopra i caratteri: sottotitolo + barra di avanzamento */
+    const fade = 1 - Math.min(1, exitT * 1.5);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (CONFIG.subtitle) {
+      const a = Math.min(1, Math.max(0, (p - .7) / .3)) * fade;
+      const base = CONFIG.subtitle.toUpperCase();
+      const spaced = base.split(" ").map(w => w.split("").join(" ")).join("   ");
+      let sz = fs * 1.15;
+      ctx.font = `${sz}px ${CONFIG.font}`;
+      let txt = spaced;
+      if (ctx.measureText(txt).width > W * .92) txt = base;          // troppo largo: lettere senza spaziatura
+      const wd = ctx.measureText(txt).width;
+      if (wd > W * .92) { sz *= W * .92 / wd; ctx.font = `${sz}px ${CONFIG.font}`; }  // ancora troppo: rimpicciolisci
+      ctx.fillStyle = `rgba(255,214,150,${a * .9})`;
+      ctx.fillText(txt, W / 2, nameBottom + ch * 2.2);
+    }
+    const N = 34, filled = Math.round(p * N), pct = String(Math.round(p * 100)).padStart(3, "0");
+    ctx.font = `${fs}px ${CONFIG.font}`;
+    ctx.fillStyle = `rgba(226,120,50,${.85 * fade})`;
+    ctx.fillText(`[${"=".repeat(filled)}${".".repeat(N - filled)}]  ${pct}%`, W / 2, H - ch * 3);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<!-- ============================================================
+     MASCOTTE: un robottino disegnato con forme semplici, poi
+     trasformato in caratteri. Dura LOOP secondi e ricomincia uguale,
+     come una GIF.
+     ============================================================ -->
+<script>
+(() => {
+  const pane = document.getElementById("mascot");
+  const canvas = document.getElementById("mascot-canvas");
+  const ctx = canvas.getContext("2d");
+  const off = document.createElement("canvas");               // qui disegno il robot "vero"
+  const octx = off.getContext("2d", { willReadFrequently: true });
+
+  const FPS  = 24;       // fotogrammi al secondo (più basso = più "GIF")
+  const LOOP = 6;        // secondi dopo i quali l'animazione ricomincia identica
+  const K    = 3;        // sotto-pixel per cella: bordi più morbidi
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RAMP = THEME.ramp, RL = RAMP.length - 1, hash = THEME.hash;
+  const LUT_N = 48, LUT = THEME.makeLUT(LUT_N);
+
+  let W, H, dpr, cols, rows, cw, ch, fs, sx, sy, unit, cx, cy;
+  let tt = 0, think = false, last = 0;
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };                  // dove guardano gli occhi
+
+  const L  = v => { const n = Math.round(255 * Math.max(0, Math.min(1, v))); return `rgb(${n},${n},${n})`; };
+  const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const TAU = Math.PI * 2;
+
+  function layout() {
+    const r = pane.getBoundingClientRect();
+    W = Math.max(120, Math.floor(r.width)); H = Math.max(120, Math.floor(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    fs = Math.max(6, Math.min(13, W / 62, H / 48));          // griglia più fine se lo spazio è poco
+    for (;;) {                                               // tetto al numero di celle
+      ctx.font = `${fs}px ${THEME.font}`;
+      cw = ctx.measureText("M").width; ch = Math.round(fs * 1.2);
+      cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+      if (cols * rows <= 7000) break;
+      fs += .5;
+    }
+    off.width = cols * K; off.height = rows * K;
+    sx = K / cw; sy = K / ch;                                // pixel reali -> pixel del canvas nascosto
+    unit = Math.min(W * .92 / 80, H * .88 / 100);            // 1 "unità" del disegno, in pixel
+    cx = cols * cw / 2; cy = rows * ch * .54;
+    draw();
+  }
+
+  /* rettangolo con angoli arrotondati */
+  function rr(x, y, w, h, r) {
+    octx.beginPath(); octx.moveTo(x + r, y);
+    octx.arcTo(x + w, y, x + w, y + h, r); octx.arcTo(x + w, y + h, x, y + h, r);
+    octx.arcTo(x, y + h, x, y, r); octx.arcTo(x, y, x + w, y, r); octx.closePath();
+  }
+  const blink = (T, c, d) => { const u = Math.abs((T % LOOP) - c); return u < d ? 1 - u / d : 0; };
+
+  /* simboli che salgono: [carattere, x, fase] */
+  const SYMS = [["∫", -30, 0], ["π", 26, .125], ["√", -24, .25], ["x²", 32, .375],
+                ["∞", -34, .5], ["α", 22, .625], ["Δ", -28, .75], ["∑", 34, .875]];
+
+  /* disegna il robot in toni di grigio: più è chiaro, più il carattere sarà "pieno" */
+  function drawRobot() {
+    const T = tt, ph = TAU * T / LOOP;
+    const bob = Math.sin(ph * 2) * 1.4;                      // su e giù: 2 volte per ciclo
+    const by = bob * .6;
+
+    octx.setTransform(sx, 0, 0, sy, 0, 0);
+    octx.globalCompositeOperation = "source-over";
+    octx.fillStyle = "#000"; octx.fillRect(0, 0, cols * cw, rows * ch);
+    octx.save(); octx.translate(cx, cy); octx.scale(unit, unit);
+    octx.lineCap = "round"; octx.lineJoin = "round";
+
+    /* ombra e piedi */
+    octx.fillStyle = L(.22 - bob * .02);
+    octx.beginPath(); octx.ellipse(0, 45, 22 - bob * 1.2, 3.2, 0, 0, TAU); octx.fill();
+    octx.fillStyle = L(.5);
+    rr(-14, 39, 11, 5, 2.5); octx.fill(); rr(3, 39, 11, 5, 2.5); octx.fill();
+
+    /* braccio sinistro (a riposo) */
+    octx.strokeStyle = L(.55); octx.lineWidth = 4.6;
+    const lhx = -25 + Math.sin(ph * 2 + 1) * .8;
+    octx.beginPath(); octx.moveTo(-16, 18 + by); octx.lineTo(lhx, 31 + by); octx.stroke();
+    octx.fillStyle = L(.7); octx.beginPath(); octx.arc(lhx, 31 + by, 3.2, 0, TAU); octx.fill();
+
+    /* corpo con il pannello e la Σ che pulsa */
+    let g = octx.createLinearGradient(-17, 10 + by, 17, 40 + by);
+    g.addColorStop(0, L(.7)); g.addColorStop(1, L(.42));
+    octx.fillStyle = g; rr(-16, 12 + by, 32, 28, 8); octx.fill();
+    octx.lineWidth = 1.5; octx.strokeStyle = L(.95); octx.stroke();
+    octx.fillStyle = L(.1); rr(-8, 19 + by, 16, 12, 3); octx.fill();
+    octx.lineWidth = .8; octx.strokeStyle = L(.5); octx.stroke();
+    octx.fillStyle = L(.78 + .22 * Math.sin(ph * 2));
+    octx.font = "bold 11px Georgia, 'Times New Roman', serif";
+    octx.textAlign = "center"; octx.textBaseline = "middle";
+    octx.fillText("Σ", 0, 25.5 + by);
+
+    /* testa, orecchie, antenna */
+    g = octx.createLinearGradient(0, -34 + bob, 0, 10 + bob);
+    g.addColorStop(0, L(.8)); g.addColorStop(1, L(.5));
+    octx.fillStyle = g; rr(-26, -34 + bob, 52, 44, 12); octx.fill();
+    octx.lineWidth = 1.6; octx.strokeStyle = L(.97); octx.stroke();
+    octx.fillStyle = L(.55);
+    octx.beginPath(); octx.arc(-27.5, -12 + bob, 3.4, 0, TAU); octx.fill();
+    octx.beginPath(); octx.arc(27.5, -12 + bob, 3.4, 0, TAU); octx.fill();
+    octx.strokeStyle = L(.7); octx.lineWidth = 1.6;
+    octx.beginPath(); octx.moveTo(0, -34 + bob); octx.lineTo(0, -44 + bob); octx.stroke();
+    const bulb = think ? (Math.sin(tt * 20) > 0 ? 1 : .35) : .55 + .45 * Math.sin(ph * 4);
+    octx.fillStyle = L(bulb); octx.beginPath(); octx.arc(0, -47.5 + bob, 3.4, 0, TAU); octx.fill();
+
+    /* schermo del viso */
+    octx.fillStyle = L(.05); rr(-20, -27 + bob, 40, 31, 8); octx.fill();
+    octx.lineWidth = 1; octx.strokeStyle = L(.6); octx.stroke();
+
+    /* occhi: guardano il puntatore, sbattono le palpebre due volte per ciclo */
+    let lx = look.x * 2.2 + Math.sin(ph) * 1.1, ly = look.y * 1.8;
+    const closed = Math.max(blink(T, 2.6, .14), blink(T, 4.7, .14), blink(T, 4.95, .14));
+    let eyeH = 10 * (1 - .9 * closed);
+    if (think) { eyeH = 3.2; lx = Math.sin(tt * 5) * 3; ly = 0; }
+    octx.fillStyle = L(1);
+    for (const ex of [-8.5, 8.5]) { rr(ex - 3.4 + lx, -14 + bob + ly - eyeH / 2, 6.8, eyeH, 3.2); octx.fill(); }
+
+    /* bocca: sorriso, oppure tre puntini mentre "pensa" */
+    if (think) {
+      for (let k = -1; k <= 1; k++) {
+        octx.fillStyle = L(.4 + .6 * Math.max(0, Math.sin(tt * 8 - (k + 1) * 1.2)));
+        octx.beginPath(); octx.arc(k * 4.2, -3 + bob, 1.3, 0, TAU); octx.fill();
+      }
+    } else {
+      octx.strokeStyle = L(.95); octx.lineWidth = 1.8;
+      octx.beginPath(); octx.arc(0, -6 + bob, 5, .15 * Math.PI, .85 * Math.PI); octx.stroke();
+    }
+    octx.fillStyle = L(.3);
+    octx.beginPath(); octx.arc(-14, -4 + bob, 2, 0, TAU); octx.fill();
+    octx.beginPath(); octx.arc(14, -4 + bob, 2, 0, TAU); octx.fill();
+
+    /* braccio destro: saluta, poi riposa, poi saluta... */
+    const e = .5 + .5 * Math.cos(ph), raise = e * e * (3 - 2 * e);
+    const a1 = .55 + (2.5 - .55) * raise;
+    const a2 = a1 + .45 * Math.sin(ph * 6) * raise;
+    const Sx = 16, Sy = 18 + by;
+    const Ex = Sx + 11 * Math.sin(a1), Ey = Sy + 11 * Math.cos(a1);
+    const Hx = Ex + 10 * Math.sin(a2), Hy = Ey + 10 * Math.cos(a2);
+    octx.strokeStyle = L(.62); octx.lineWidth = 4.4;
+    octx.beginPath(); octx.moveTo(Sx, Sy); octx.lineTo(Ex, Ey); octx.lineTo(Hx, Hy); octx.stroke();
+    octx.fillStyle = L(.82); octx.beginPath(); octx.arc(Hx, Hy, 3.4, 0, TAU); octx.fill();
+
+    /* simboli matematici che salgono e svaniscono */
+    octx.globalCompositeOperation = "lighter";
+    octx.textAlign = "center"; octx.textBaseline = "middle";
+    for (const [chr, x0, fp] of SYMS) {
+      const u = (T / LOOP + fp) % 1;
+      const a = Math.pow(Math.sin(Math.PI * u), 1.3);
+      const x = x0 + 5 * Math.sin(TAU * (u + fp * 3)), y = 36 - 92 * u;
+      octx.fillStyle = octx.strokeStyle = L(a);
+      octx.font = `italic bold ${13 + 4 * a}px Georgia, 'Times New Roman', serif`;
+      octx.lineWidth = .9;                                   // contorno: ispessisce i tratti sottili
+      octx.strokeText(chr, x, y); octx.fillText(chr, x, y);
+    }
+    octx.restore();
+  }
+
+  /* trasforma il disegno in caratteri */
+  function draw() {
+    drawRobot();
+    const data = octx.getImageData(0, 0, off.width, off.height).data, ow = off.width;
+    ctx.fillStyle = THEME.bg; ctx.fillRect(0, 0, W, H);
+    ctx.font = `${fs}px ${THEME.font}`; ctx.textBaseline = "top"; ctx.textAlign = "left";
+    const tick = Math.floor(tt * 12);
+    let lastCi = -1;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      let sum = 0;
+      for (let dy = 0; dy < K; dy++) for (let dx = 0; dx < K; dx++)
+        sum += data[((r * K + dy) * ow + (c * K + dx)) * 4];
+      let b = sum / (K * K * 255);
+
+      const i = r * cols + c;
+      const dust = .035 + .05 * (.5 + .5 * Math.sin(c * .21 + tt * 1.1) * Math.sin(r * .37 - tt * .8));
+      if (b < dust) b = dust;                                // polvere di caratteri sullo sfondo
+
+      const jitter = (hash(i * 7919 + tick * 104729) - .5) * (b < .3 ? .9 : .25);
+      let idx = Math.round(b * RL + jitter);
+      idx = idx < 0 ? 0 : idx > RL ? RL : idx;
+      if (idx === 0) continue;
+      const ci = Math.round(b * (LUT_N - 1));
+      if (ci !== lastCi) { ctx.fillStyle = LUT[ci]; lastCi = ci; }
+      ctx.fillText(RAMP[idx], c * cw, r * ch);
+    }
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dtms = now - last;
+    if (dtms < 1000 / FPS - 1) return;                       // salta i fotogrammi in più
+    last = now;
+    tt += Math.min(dtms, 100) / 1000 * (think ? 1.6 : 1);
+    look.x += (look.tx - look.x) * .18; look.y += (look.ty - look.y) * .18;
+    draw();
+  }
+
+  /* gli occhi seguono il puntatore */
+  addEventListener("pointermove", e => {
+    const r = pane.getBoundingClientRect();
+    look.tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / r.width * 2));
+    look.ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / r.height * 2));
+  });
+  document.addEventListener("pointerleave", () => { look.tx = look.ty = 0; });
+
+  new ResizeObserver(layout).observe(pane);
+  layout();
+  if (reduced) { tt = .4; draw(); }                          // movimento ridotto: un solo fotogramma
+  else requestAnimationFrame(loop);
+
+  window.mascot = { setThinking(v) { think = !!v; } };       // la chat lo usa mentre elabora
+})();
+</script>
+
+<!-- ============================================================
+     CHAT STILE TERMINALE
+     ============================================================ -->
+<script>
+(() => {
+  const log = document.getElementById("log"), form = document.getElementById("prompt"),
+        input = document.getElementById("cmd"), term = document.getElementById("term");
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const history = []; let hIdx = 0, busy = false;
+
+  /* =========================================================
+     QUI COLLEGHI IL TUO MODELLO.
+     Deve restituire il codice LaTeX come stringa (o null se non ha capito).
+     Per ora c'è un mini convertitore di PROVA con poche regole fisse.
+     ========================================================= */
+  async function askAssistant(text) {
+    await sleep(700);                     // finta attesa, così si vede la mascotte "pensare"
+    return demoConvert(text);
+  }
+
+  function demoConvert(src) {
+    let s = src.toLowerCase().trim().replace(/[.?!]+$/, ""), hit = false;
+    const rule = (re, rep) => { const n = s.replace(re, rep); if (n !== s) { hit = true; s = n; } };
+    rule(/\bpi greco\b/g, "\\pi");
+    rule(/\binfinito\b/g, "\\infty");
+    rule(/\bradice quadrata di (\S+)/g, "\\sqrt{$1}");
+    rule(/(\S+) al quadrato\b/g, "$1^{2}");
+    rule(/(\S+) al cubo\b/g, "$1^{3}");
+    rule(/(\S+) fratto (\S+)/g, "\\frac{$1}{$2}");
+    rule(/\bintegrale da (\S+) a (\S+) di (.+?) d(\w)\s*$/, "\\int_{$1}^{$2} $3 \\, d$4");
+    rule(/\bsomma da (\w+) uguale (\S+) a (\S+) di (.+?)\s*$/, "\\sum_{$1=$2}^{$3} $4");
+    return hit ? s : null;
+  }
+
+  /* ---------- schermo ---------- */
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  function line(cls, text = "") {
+    const d = document.createElement("div"); d.className = "line " + cls; d.textContent = text;
+    log.append(d); scroll(); return d;
+  }
+  async function typeInto(el, text, speed = 9) {
+    for (const c of text) { el.textContent += c; if (c !== " ") { scroll(); await sleep(speed); } }
+  }
+  async function codeBlock(tex) {
+    const wrap = document.createElement("div"); wrap.className = "code";
+    const code = document.createElement("code"), btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "copia";
+    btn.onclick = async () => {
+      try { await navigator.clipboard.writeText(tex); btn.textContent = "copiato"; }
+      catch { btn.textContent = "non riesco"; }
+      setTimeout(() => (btn.textContent = "copia"), 1400);
+    };
+    wrap.append(code, btn); log.append(wrap);
+    await typeInto(code, tex, 14);
+  }
+
+  const HELP = [
+    "scrivi una formula a parole e te la trasformo in LaTeX.",
+    "  /help    mostra questo aiuto",
+    "  /clear   pulisce lo schermo",
+    "frecce su/giù: messaggi precedenti",
+  ];
+
+  async function greet() {
+    await typeInto(line("sys"), "latex-assistant v0.1");
+    await typeInto(line("sys"), "scrivi le tue espressioni in modo semplice, io le trasformo in LaTeX.");
+    await typeInto(line("sys"), 'prova: "integrale da 0 a infinito di x al quadrato dx"   (/help per i comandi)');
+    input.focus();
+  }
+
+  async function handle(text) {
+    if (text === "/help") { for (const l of HELP) line("sys", l); return; }
+    if (text === "/clear") { log.textContent = ""; return; }
+    if (text.startsWith("/")) { line("sys", `comando sconosciuto: ${text.split(" ")[0]}  (prova /help)`); return; }
+
+    window.mascot && window.mascot.setThinking(true);
+    let tex = null;
+    try { tex = await askAssistant(text); }
+    catch (err) { line("sys", "errore: " + (err && err.message ? err.message : err)); }
+    window.mascot && window.mascot.setThinking(false);
+
+    const out = line("bot");
+    if (tex) { await typeInto(out, "ecco il LaTeX:"); await codeBlock(tex); }
+    else await typeInto(out, "non ho ancora una regola per questa frase (per ora è solo una demo).");
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy) return;
+    history.push(text); hIdx = history.length;
+    input.value = ""; line("user", text);
+    busy = true; input.disabled = true;
+    try { await handle(text); } finally { busy = false; input.disabled = false; input.focus(); }
+  });
+
+  input.addEventListener("keydown", e => {                 // frecce: messaggi precedenti
+    if (e.key === "ArrowUp" && hIdx > 0) { hIdx--; input.value = history[hIdx]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ""; e.preventDefault(); }
+  });
+  term.addEventListener("click", () => { if (!getSelection().toString() && !input.disabled) input.focus(); });
+
+  addEventListener("asciiloader:done", greet, { once: true });
+})();
+</script>
+
+</body>
+</html>

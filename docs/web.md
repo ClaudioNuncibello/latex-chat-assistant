@@ -44,6 +44,7 @@ web/
   src/
     main.tsx              # monta l'applicazione nella pagina
     App.tsx               # componente principale
+    App.css               # stili della pagina
   tests/
     unit/
       test_main.tsx
@@ -54,8 +55,9 @@ I comandi sono in `AGENTS.md`.
 
 ## Stato
 
-La pagina è bianca: `App` contiene solo un'area vuota. I passi successivi sono in
-`docs/web-piano.md`.
+La pagina ha la disposizione del mockup `docs/scheletro_chat.html`: area mascotte (vuota) e area
+chat con la sola barra del titolo; sotto gli 800 px le aree sono una sopra l'altra. I passi
+successivi sono in `docs/web-piano.md`.
 
 ## Aperto
 

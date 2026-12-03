@@ -4,9 +4,9 @@ Passi per realizzare la componente `web`, divisi in task piccoli e isolati per t
 revisionare. Le regole di lavoro stanno in `AGENTS.md`, il quadro d'insieme in
 `docs/architettura-generale.md`.
 
-Stato: **bozza**. La fase 2 va rivista dopo aver esaminato il mockup HTML.
+Stato: **bozza**. La fase 2 segue il mockup `docs/scheletro_chat.html`.
 
-**Dove siamo:** fatti i task da 1.1 a 1.4. La fase 2 parte dopo il merge dei controlli.
+**Dove siamo:** fatta la fase 1 e il task 2.1. Il prossimo è il 2.2.
 
 ## Come si legge
 
@@ -49,17 +49,26 @@ Sta nella fase 1 perché, fino a questo task, i test di `web` non impediscono il
 
 ## Fase 2: scheletro della pagina
 
-Pagina **statica**: si vede la disposizione, ma i controlli non fanno niente e non ci sono chiamate
-di rete. La divisione segue la specifica e va confrontata con il mockup.
+Si ricostruisce il mockup `docs/scheletro_chat.html` un pezzo alla volta. Nessuna chiamata di rete:
+le risposte sono finte finché non c'è la pipeline.
 
 | Task | Branch e titolo della PR | Contenuto | Finito quando |
 |---|---|---|---|
-| 2.1 Layout | `feat/web-page-layout`<br>`feat(web): add page layout` | struttura della pagina, con le aree per chat, controlli del modello e documento, e stili di base | le aree sono disposte come nel mockup |
-| 2.2 Chat | `feat/web-chat-skeleton`<br>`feat(web): add static chat area` | storico vuoto, casella di testo, pulsante di invio | gli elementi si vedono e hanno un unit test |
-| 2.3 Controlli | `feat/web-controls-skeleton`<br>`feat(web): add static model controls` | selettore del backend, indicatore di stato, «annulla», «rigenera» | come sopra |
-| 2.4 Documento | `feat/web-document-skeleton`<br>`feat(web): add static document panel` | spazio per l'anteprima, download di PDF e `.tex`, vista del sorgente | come sopra |
+| 2.1 Layout (fatto) | `feat/web-page-layout`<br>`feat(web): add page layout` | area mascotte, area chat con la barra del titolo, colori e versione per telefono | le aree sono disposte come nel mockup |
+| 2.2 Chat | `feat/web-chat-skeleton`<br>`feat(web): add static chat area` | storico vuoto e casella di testo con il prompt `❯` | gli elementi si vedono e hanno un unit test |
+| 2.3 Messaggi | `feat/web-chat-messages`<br>`feat(web): add chat messages` | invio con Invio, messaggi dell'utente, del bot e di sistema, risposta finta | il testo inviato compare nello storico con una risposta |
+| 2.4 Codice | `feat/web-latex-block`<br>`feat(web): add latex code block` | blocco con il codice LaTeX e pulsante «copia» | «copia» mette il codice negli appunti |
+| 2.5 Comandi | `feat/web-chat-commands`<br>`feat(web): add chat commands` | `/help`, `/clear`, frecce su e giù per i messaggi precedenti | ogni comando ha il suo test |
+| 2.6 Mascotte | `feat/web-mascot`<br>`feat(web): add ascii mascot` | robottino animato in caratteri, che «pensa» in attesa della risposta; tema condiviso | si anima come nel mockup e sta fermo con il movimento ridotto |
+| 2.7 Loader | `feat/web-loader`<br>`feat(web): add ascii loader` | schermata iniziale, poi saluto in chat | il loader sparisce e compare il saluto |
+| 2.8 Controlli | `feat/web-controls-skeleton`<br>`feat(web): add static model controls` | selettore del backend, indicatore di stato, «annulla», «rigenera» | gli elementi si vedono e hanno un unit test |
+| 2.9 Documento | `feat/web-document-skeleton`<br>`feat(web): add static document panel` | spazio per l'anteprima, download di PDF e `.tex`, vista del sorgente | come sopra |
 
-La 2.1 dipende dalla fase 1. Le altre tre dipendono dalla 2.1 e sono indipendenti tra loro.
+L'ordine è quello della tabella. Il mockup non mostra controlli del modello e documento, richiesti
+dalla specifica: **la loro posizione va decisa prima del 2.8**.
+
+La 2.6 e la 2.7 disegnano su `canvas`, che jsdom non implementa: i test dovranno simularlo per
+restare sopra la soglia di coverage.
 
 ## Fase 3: end-to-end e pubblicazione
 
@@ -110,4 +119,4 @@ pipeline simulata, e il suo end-to-end, con il container della pipeline e l'LLM 
 - **Test del frontend:** i criteri del corso parlano di unit test con pytest: va confermato che per
   `web` vada bene Vitest.
 - **Dipendenze:** vanno approvate prima del task che le aggiunge (1.4, 3.1).
-- **Mockup:** può cambiare la divisione dei task della fase 2.
+- **Controlli e documento:** il mockup non li prevede; va deciso dove metterli (task 2.8 e 2.9).
