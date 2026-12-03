@@ -44,18 +44,33 @@ web/
   src/
     main.tsx              # monta l'applicazione nella pagina
     App.tsx               # componente principale
+    App.css               # stili della pagina e colori
+    PromptBar.tsx         # casella di testo e pulsanti
+    PromptBar.css         # stile della barra
   tests/
     unit/
       test_main.tsx
       test_App.tsx
+      test_PromptBar.tsx
 ```
 
 I comandi sono in `AGENTS.md`.
 
 ## Stato
 
-La pagina è bianca: `App` contiene solo un'area vuota. I passi successivi sono in
-`docs/web-piano.md`.
+La pagina ha la disposizione del mockup `docs/scheletro_chat.html`: area mascotte (vuota) e area
+chat con barra del titolo e storico vuoto. Sotto gli 800 px le aree sono una sopra l'altra.
+
+In basso c'è una barra con la casella di testo e quattro pulsanti, per ora senza effetto:
+
+| Pulsante | A cosa servirà |
+|---|---|
+| stato | chiedere alla pipeline su cosa sta lavorando |
+| modello: locale | scegliere il modello; per ora è un finto modello locale |
+| anteprima | aprire e chiudere l'anteprima, una finestra sopra il chatbot che lo copre quasi del tutto |
+| invia | inviare il testo |
+
+I passi successivi sono in `docs/web-piano.md`.
 
 ## Aperto
 
