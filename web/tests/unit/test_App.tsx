@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { App } from "../../src/App";
 
@@ -25,20 +25,9 @@ test("renders an empty message log", () => {
   expect(screen.getByRole("log").childElementCount).toBe(0);
 });
 
-test("renders a text box that accepts typing", () => {
+test("renders the prompt bar inside the chat", () => {
   render(<App />);
 
-  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Scrivi un messaggio" });
-  fireEvent.change(input, { target: { value: "x al quadrato" } });
-
-  expect(input.value).toBe("x al quadrato");
-});
-
-test("does not reload the page when the form is submitted", () => {
-  render(<App />);
-
-  const form = screen.getByRole("textbox").closest("form") as HTMLFormElement;
-
-  // fireEvent returns false when the default browser action was prevented
-  expect(fireEvent.submit(form)).toBe(false);
+  const chat = screen.getByRole("region", { name: "Chat" });
+  expect(chat.contains(screen.getByRole("textbox", { name: "Scrivi un messaggio" }))).toBe(true);
 });

@@ -1,0 +1,75 @@
+.prompt-bar {
+  margin: 8px 14px 14px;
+  border: 1px solid var(--button-border);
+  background: var(--panel);
+}
+
+.prompt-bar:focus-within {
+  border-color: var(--accent);
+}
+
+.prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.prompt-line label {
+  color: var(--accent);
+}
+
+.prompt-line input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-input);
+  caret-color: var(--text-input);
+  font: inherit;
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.prompt-actions button {
+  padding: 1px 8px;
+  border: 1px solid var(--button-border);
+  background: none;
+  color: var(--button-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prompt-actions button:hover {
+  background: var(--button-hover);
+}
+
+.prompt-actions button:focus-visible {
+  outline: 1px solid var(--text-input);
+  outline-offset: 1px;
+}
+
+/* Preview and send stay together on the right, also when they wrap to a new row */
+.prompt-actions-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.prompt-actions .prompt-send {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.prompt-actions .prompt-send:hover {
+  background: var(--text-input);
+}
