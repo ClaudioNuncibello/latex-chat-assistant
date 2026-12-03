@@ -11,6 +11,7 @@ Serve la pagina in forma di chat. Cosa deve fare la pagina è in `docs/architett
 | Server | nginx, nell'immagine `nginxinc/nginx-unprivileged` (utente non privilegiato, porta 8080) |
 | Pacchetti | npm |
 | Unit test | Vitest con jsdom, coverage almeno al 90% |
+| Lint e formattazione | Biome (`web/biome.json`) |
 
 - La logica dell'interfaccia sta nella pagina, quindi nel browser. In `web` non c'è un backend
   scritto da noi.
@@ -39,6 +40,7 @@ web/
   package-lock.json       # versioni bloccate, lo modifica solo npm
   tsconfig.json
   vite.config.ts          # configurazione di Vite e Vitest
+  biome.json              # configurazione di lint e formattazione
   src/
     main.tsx              # monta l'applicazione nella pagina
     App.tsx               # componente principale
@@ -58,4 +60,3 @@ La pagina è bianca: `App` contiene solo un'area vuota. I passi successivi sono 
 ## Aperto
 
 - I criteri del corso parlano di unit test con pytest: va confermato che per `web` vada bene Vitest.
-- Strumenti di lint e formattazione e controlli di `web` sulla PR: non ancora presenti.
