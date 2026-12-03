@@ -59,9 +59,9 @@ Tutto minuscolo, con i trattini.
 - Ogni script ha i suoi unit test, scritti nello stesso task.
 - Gli unit test girano come GitHub Action sulla PR; se falliscono, il merge è impedito.
   La coverage deve restare almeno al 90% (`fail_under` in `pyproject.toml`): sotto, la Action fallisce.
-- `web` si prova con Vitest, con la stessa soglia (in `web/vite.config.ts`). La Action non esegue
-  ancora i suoi test: prima di pubblicare un branch che tocca `web`, si lanciano in locale i test,
-  il controllo dei tipi e la build.
+- `web` si prova con Vitest, con la stessa soglia (in `web/vite.config.ts`). Sulla PR la Action
+  `web` esegue lint e formattazione (Biome), unit test con coverage e controllo dei tipi. Prima di
+  pubblicare un branch che tocca `web`, si lanciano in locale gli stessi comandi e la build.
 - Sulla PR gira anche la Action di lint (`ruff check`, `ruff format --check`, `ty check`). Prima
   di pubblicare il branch si lanciano gli stessi comandi in locale (sezione Comandi).
 - Per ora la Action non esegue gli end-to-end né la build Docker.
@@ -145,6 +145,8 @@ npm ci                # installa i pacchetti dal lockfile
 npm run dev           # server di sviluppo di Vite
 npm run test          # unit test con coverage (soglia 90%)
 npm run typecheck     # controllo dei tipi
+npm run check         # lint e formattazione con Biome, senza modificare i file
+npm run fix           # applica formattazione e correzioni sicure di Biome
 npm run build         # build dei file statici
 ```
 
