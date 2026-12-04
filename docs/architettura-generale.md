@@ -15,7 +15,8 @@ Una pagina web in forma di chat. L'utente scrive in italiano naturale, formule d
 comprese (per esempio «integrale da zero a infinito di e alla meno x quadro dx»), e ottiene un
 documento PDF LaTeX. Chi scrive deve conoscere l'italiano, non LaTeX.
 
-Accanto alla chat c'è un pannello per governare il modello e il documento. Quindi la pagina fa:
+In basso, sotto la chat, c'è una barra con i comandi per governare il modello e il documento. Quindi
+la pagina fa:
 
 - **Chat**: casella per il testo da inviare e storico dei messaggi della sessione.
 - **Controlli del modello**: selettore del backend (API oppure locale), indicatore «modello
@@ -42,7 +43,7 @@ rispettiamo:
 | unit test con pytest, coverage almeno 90% | `fail_under = 90` in `pyproject.toml`, verificato dalla pipeline |
 | test E2E con Playwright eseguiti nella pipeline | **da fare** (sezione 10) |
 | Dockerfile e workflow che pubblica un'immagine su ghcr.io | Dockerfile di `web` presente; workflow **da fare** (sezione 10) |
-| `AGENTS.md` e flusso di lavoro moderno | `AGENTS.md` e le skill condivise in `agent-skills/` |
+| `AGENTS.md` e flusso di lavoro moderno | `AGENTS.md` con i documenti collegati, ticket e PR revisionate |
 | README chiaro; codice, commenti e commit in inglese | README in italiano per scelta del team; codice, commenti, branch e commit in inglese |
 
 ## 3. Componenti
@@ -224,7 +225,7 @@ privilegiato, timeout, limiti di CPU e memoria, niente shell-escape. Test che di
 
 ## 9. Pagina web
 
-- Serve la chat e il pannello dei controlli; mostra l'anteprima del PDF e i download.
+- Serve la chat e la barra in basso con i controlli; mostra l'anteprima del PDF e i download.
 - Stato dei job via SSE; indicatore «modello occupato»; annulla e rigenera.
 - Badge «test mode» quando la pipeline è in modalità test.
 - React e TypeScript, serviti da nginx, che inoltra `/api/*` alla pipeline. **[deciso]** Dettagli in
@@ -234,7 +235,7 @@ privilegiato, timeout, limiti di CPU e memoria, niente shell-escape. Test che di
 
 - **Unit test** con coverage almeno al 90%: pytest per il codice Python, già nella CI; Vitest per
   `web`, nella CI con il file `web.yml`. Che Vitest soddisfi il criterio del corso è **[aperto]**. Ogni script
-  ha i suoi test, tranne le animazioni decorative di `web/public/animations/` (`docs/web.md`). La
+  ha i suoi test, con l'eccezione scritta in `docs/testing.md`. La
   pipeline si prova con il client finto, nessun test dipende da un modello.
 - **E2E con Playwright** nella CI, con il sistema avviato dal compose e il client finto acceso:
   scrivi un testo, vedi lo stato, vedi l'anteprima, scarichi PDF e `.tex`; modello occupato e

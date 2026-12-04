@@ -9,4 +9,4 @@
 
 ## Ticket
 
-Closes #
+<!-- File del ticket, per esempio docs/tickets/web/2.3-chat-messages.md, oppure «nessuno». -->
