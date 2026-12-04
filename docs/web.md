@@ -64,7 +64,8 @@ I comandi sono in `AGENTS.md`.
 
 In `web/public/animations/` sta il codice solo decorativo, copiato dal mockup. È tenuto separato dal
 codice React: JavaScript semplice, caricato da `index.html` con dei tag `<script>`, senza unit test,
-coverage, controllo dei tipi né lint (eccezione scritta in `AGENTS.md`).
+coverage e controllo dei tipi (eccezione scritta in `AGENTS.md`). Lint e formattazione di Biome
+valgono anche qui.
 
 - `loader.js` copre la pagina all'apertura e poi si rimuove. Alla fine lancia l'evento
   `asciiloader:done`, che servirà al saluto in chat. Testi e durata sono in `CONFIG`, in cima al file.
