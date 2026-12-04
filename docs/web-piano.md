@@ -6,7 +6,7 @@ revisionare. Le regole di lavoro stanno in `AGENTS.md`, il quadro d'insieme in
 
 Stato: **bozza**. La fase 2 segue il mockup `docs/scheletro_chat.html`.
 
-**Dove siamo:** fatti la fase 1 e i task 2.1, 2.2, 2.7 e 2.8. Il prossimo è il 2.6, poi il 2.3.
+**Dove siamo:** fatti la fase 1 e i task 2.1, 2.2, 2.6, 2.7 e 2.8. Il prossimo è il 2.3.
 
 ## Come si legge
 
@@ -59,7 +59,7 @@ le risposte sono finte finché non c'è la pipeline.
 | 2.3 Messaggi | `feat/web-chat-messages`<br>`feat(web): add chat messages` | invio con Invio, messaggi dell'utente, del bot e di sistema, risposta finta, saluto iniziale alla fine del loader | il testo inviato compare nello storico con una risposta; all'apertura compare il saluto |
 | 2.4 Codice | `feat/web-latex-block`<br>`feat(web): add latex code block` | blocco con il codice LaTeX e pulsante «copia» | «copia» mette il codice negli appunti |
 | 2.5 Comandi | `feat/web-chat-commands`<br>`feat(web): add chat commands` | `/help`, `/clear`, frecce su e giù per i messaggi precedenti | ogni comando ha il suo test |
-| 2.6 Mascotte | `feat/web-mascot`<br>`feat(web): add ascii mascot` | robottino in caratteri sempre in movimento, come una GIF, in una pagina a sé mostrata con un `iframe`; usa il tema delle animazioni | si anima come nel mockup e sta fermo con il movimento ridotto |
+| 2.6 Mascotte (fatto) | `feat/web-mascot`<br>`feat(web): add ascii mascot` | robottino in caratteri sempre in movimento, come una GIF, in una pagina a sé mostrata con un `iframe`; usa il tema delle animazioni | si anima come nel mockup e sta fermo con il movimento ridotto |
 | 2.7 Loader (fatto) | `feat/web-loader`<br>`feat(web): add ascii loader` | schermata iniziale e tema delle animazioni, fuori dal codice React | il loader compare e poi sparisce |
 | 2.8 Barra (fatto) | nella PR del 2.1 | pulsanti statici: stato, modello (locale), anteprima, invia | i pulsanti si vedono e hanno un unit test |
 | 2.9 Annulla e rigenera | `feat/web-job-buttons`<br>`feat(web): add static cancel and regenerate buttons` | «annulla» e «rigenera», richiesti dalla specifica, nella barra | come sopra |

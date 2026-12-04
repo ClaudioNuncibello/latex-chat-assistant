@@ -45,6 +45,8 @@ web/
     animations/
       theme.js            # colori e caratteri delle animazioni
       loader.js           # animazione di caricamento
+      mascot.html         # pagina della mascotte, mostrata in un iframe
+      mascot.js           # il robottino animato
   src/
     main.tsx              # monta l'applicazione nella pagina
     App.tsx               # componente principale
@@ -63,25 +65,31 @@ I comandi sono in `AGENTS.md`.
 ## Animazioni
 
 In `web/public/animations/` sta il codice solo decorativo, copiato dal mockup. È tenuto separato dal
-codice React: JavaScript semplice, caricato da `index.html` con dei tag `<script>`, senza unit test,
+codice React: HTML e JavaScript semplice, senza unit test,
 coverage e controllo dei tipi (eccezione scritta in `AGENTS.md`). Lint e formattazione di Biome
 valgono anche qui.
 
 - `loader.js` copre la pagina all'apertura e poi si rimuove. Alla fine lancia l'evento
   `asciiloader:done`, che servirà al saluto in chat. Testi e durata sono in `CONFIG`, in cima al file.
-- I colori di `theme.js` ripetono quelli di `src/App.css`: se cambiano, si cambiano in entrambi.
+- `mascot.html` è una pagina a sé, che `App.tsx` mostra in un `iframe` nell'area a sinistra. Il
+  robottino si muove sempre, in un ciclo di 6 secondi, e non riceve nulla dalla chat. Gli occhi
+  seguono il puntatore solo quando è sopra la sua area.
+- `loader.js` è caricato da `index.html`; `theme.js` serve sia al loader sia alla mascotte.
+- I colori di `theme.js` ripetono quelli di `src/App.css`: se cambiano, si cambiano in entrambi. Il
+  colore di sfondo è ripetuto anche in `mascot.html`.
+- Il JavaScript va nei file `.js`, non dentro l'HTML, così Biome lo controlla.
 
 La CI non si accorge se un'animazione si rompe. A ogni modifica si controlla nel browser che il
-loader compaia, sparisca e non lasci errori in console:
+loader compaia e sparisca, che la mascotte si muova e che in console non ci siano errori:
 
 - con il movimento attivo dura circa 5 secondi; con «Riduci movimento» acceso nel sistema si vede
-  solo il nome fermo per meno di un secondo;
+  solo il nome fermo per meno di un secondo, e la mascotte sta ferma;
 - `?p=0.5` nell'indirizzo blocca l'animazione al 50% (solo con il movimento attivo).
 
 ## Stato
 
-La pagina ha la disposizione del mockup `docs/scheletro_chat.html`: area mascotte (vuota) e area
-chat con barra del titolo e storico vuoto. Sotto gli 800 px le aree sono una sopra l'altra.
+La pagina ha la disposizione del mockup `docs/scheletro_chat.html`: area mascotte con il robottino
+animato e area chat con barra del titolo e storico vuoto. Sotto gli 800 px le aree sono una sopra l'altra.
 All'apertura compare l'animazione di caricamento.
 
 In basso c'è una barra con la casella di testo e quattro pulsanti, per ora senza effetto:

@@ -19,6 +19,15 @@ test("renders the mascot area before the chat, hidden from screen readers", () =
   expect(mascot?.getAttribute("aria-hidden")).toBe("true");
 });
 
+test("shows the mascot page in a frame that cannot be reached with the keyboard", () => {
+  const { container } = render(<App />);
+
+  const frame = container.querySelector(".mascot iframe");
+  expect(frame?.getAttribute("src")).toBe("/animations/mascot.html");
+  expect(frame?.getAttribute("title")).toBe("Mascotte");
+  expect(frame?.getAttribute("tabindex")).toBe("-1");
+});
+
 test("renders an empty message log", () => {
   render(<App />);
 
