@@ -15,7 +15,8 @@ Una pagina web in forma di chat. L'utente scrive in italiano naturale, formule d
 comprese (per esempio «integrale da zero a infinito di e alla meno x quadro dx»), e ottiene un
 documento PDF LaTeX. Chi scrive deve conoscere l'italiano, non LaTeX.
 
-Accanto alla chat c'è un pannello per governare il modello e il documento. Quindi la pagina fa:
+In basso, sotto la chat, c'è una barra con i comandi per governare il modello e il documento. Quindi
+la pagina fa:
 
 - **Chat**: casella per il testo da inviare e storico dei messaggi della sessione.
 - **Controlli del modello**: selettore del backend (API oppure locale), indicatore «modello
@@ -224,7 +225,7 @@ privilegiato, timeout, limiti di CPU e memoria, niente shell-escape. Test che di
 
 ## 9. Pagina web
 
-- Serve la chat e il pannello dei controlli; mostra l'anteprima del PDF e i download.
+- Serve la chat e la barra in basso con i controlli; mostra l'anteprima del PDF e i download.
 - Stato dei job via SSE; indicatore «modello occupato»; annulla e rigenera.
 - Badge «test mode» quando la pipeline è in modalità test.
 - React e TypeScript, serviti da nginx, che inoltra `/api/*` alla pipeline. **[deciso]** Dettagli in
