@@ -57,6 +57,9 @@ Tutto minuscolo, con i trattini.
 ## Test
 
 - Ogni script ha i suoi unit test, scritti nello stesso task.
+- Unica eccezione: `web/public/animations/`, codice solo decorativo, senza unit test, coverage e
+  controllo dei tipi. Lint e formattazione di Biome valgono anche lì. Ogni modifica lì si prova a mano nel browser (`docs/web.md`, sezione Animazioni). La
+  logica dell'applicazione non va in quella cartella.
 - Gli unit test girano come GitHub Action sulla PR; se falliscono, il merge è impedito.
   La coverage deve restare almeno al 90% (`fail_under` in `pyproject.toml`): sotto, la Action fallisce.
 - `web` si prova con Vitest, con la stessa soglia (in `web/vite.config.ts`). Sulla PR la Action

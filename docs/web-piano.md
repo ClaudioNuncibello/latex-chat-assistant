@@ -6,7 +6,7 @@ revisionare. Le regole di lavoro stanno in `AGENTS.md`, il quadro d'insieme in
 
 Stato: **bozza**. La fase 2 segue il mockup `docs/scheletro_chat.html`.
 
-**Dove siamo:** fatti la fase 1 e i task 2.1, 2.2 e 2.8. Il prossimo è il 2.3.
+**Dove siamo:** fatti la fase 1 e i task 2.1, 2.2, 2.7 e 2.8. Il prossimo è il 2.6, poi il 2.3.
 
 ## Come si legge
 
@@ -56,11 +56,11 @@ le risposte sono finte finché non c'è la pipeline.
 |---|---|---|---|
 | 2.1 Layout (fatto) | `feat/web-page-layout`<br>`feat(web): add page layout` | area mascotte, area chat con la barra del titolo, colori e versione per telefono | le aree sono disposte come nel mockup |
 | 2.2 Chat (fatto) | nella PR del 2.1 | storico vuoto e casella di testo con il prompt `❯` | gli elementi si vedono e hanno un unit test |
-| 2.3 Messaggi | `feat/web-chat-messages`<br>`feat(web): add chat messages` | invio con Invio, messaggi dell'utente, del bot e di sistema, risposta finta | il testo inviato compare nello storico con una risposta |
+| 2.3 Messaggi | `feat/web-chat-messages`<br>`feat(web): add chat messages` | invio con Invio, messaggi dell'utente, del bot e di sistema, risposta finta, saluto iniziale alla fine del loader | il testo inviato compare nello storico con una risposta; all'apertura compare il saluto |
 | 2.4 Codice | `feat/web-latex-block`<br>`feat(web): add latex code block` | blocco con il codice LaTeX e pulsante «copia» | «copia» mette il codice negli appunti |
 | 2.5 Comandi | `feat/web-chat-commands`<br>`feat(web): add chat commands` | `/help`, `/clear`, frecce su e giù per i messaggi precedenti | ogni comando ha il suo test |
-| 2.6 Mascotte | `feat/web-mascot`<br>`feat(web): add ascii mascot` | robottino animato in caratteri, che «pensa» in attesa della risposta; tema condiviso | si anima come nel mockup e sta fermo con il movimento ridotto |
-| 2.7 Loader | `feat/web-loader`<br>`feat(web): add ascii loader` | schermata iniziale, poi saluto in chat | il loader sparisce e compare il saluto |
+| 2.6 Mascotte | `feat/web-mascot`<br>`feat(web): add ascii mascot` | robottino in caratteri sempre in movimento, come una GIF, in una pagina a sé mostrata con un `iframe`; usa il tema delle animazioni | si anima come nel mockup e sta fermo con il movimento ridotto |
+| 2.7 Loader (fatto) | `feat/web-loader`<br>`feat(web): add ascii loader` | schermata iniziale e tema delle animazioni, fuori dal codice React | il loader compare e poi sparisce |
 | 2.8 Barra (fatto) | nella PR del 2.1 | pulsanti statici: stato, modello (locale), anteprima, invia | i pulsanti si vedono e hanno un unit test |
 | 2.9 Annulla e rigenera | `feat/web-job-buttons`<br>`feat(web): add static cancel and regenerate buttons` | «annulla» e «rigenera», richiesti dalla specifica, nella barra | come sopra |
 | 2.10 Anteprima | `feat/web-preview-window`<br>`feat(web): add preview window` | finestra sopra il chatbot, che lo copre quasi del tutto, aperta e chiusa da «anteprima»; dentro, spazio per il PDF, download di PDF e `.tex`, vista del sorgente | la finestra si apre e si chiude |
@@ -68,10 +68,10 @@ le risposte sono finte finché non c'è la pipeline.
 **Eccezione:** i task 2.1, 2.2 e 2.8 stanno in una sola PR, `feat(web): add page layout and chat input bar`,
 branch `feat/web-page-layout`, per vedere subito la pagina con la sua chat e i suoi comandi.
 
-L'ordine è quello della tabella, a parte il 2.8, anticipato.
+L'ordine è quello della tabella, a parte il 2.8, il 2.7 e il 2.6, anticipati in quest'ordine.
 
-La 2.6 e la 2.7 disegnano su `canvas`, che jsdom non implementa: i test dovranno simularlo per
-restare sopra la soglia di coverage.
+La 2.6 e la 2.7 sono solo decorazione: stanno in `web/public/animations/`, senza unit test (vedi
+`docs/web.md`).
 
 ## Fase 3: end-to-end e pubblicazione
 
