@@ -11,6 +11,7 @@ Docker: `web` → `pipeline` → `compiler`. La pipeline chiama il modello lingu
 | `docs/handoff.md` | se esiste, per primo: dice dove si era rimasti |
 | `docs/architettura-generale.md` | per requisiti, componenti e decisioni già prese |
 | `docs/web.md`, `pipeline.md`, `llm.md`, `compiler.md` | prima di lavorare su quella parte; se il file manca, vale l'architettura |
+| `docs/new-component.md` | prima di iniziare una componente nuova |
 | `docs/testing.md` | prima di scrivere codice o test, e prima di pubblicare un branch |
 | `docs/python.md` | prima di toccare codice o dipendenze Python |
 | `docs/<componente>-piano.md` | per sapere quale task viene dopo |
