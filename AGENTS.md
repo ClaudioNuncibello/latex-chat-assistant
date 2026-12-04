@@ -13,6 +13,7 @@ Docker: `web` → `pipeline` → `compiler`. La pipeline chiama il modello lingu
 | `docs/web.md`, `pipeline.md`, `llm.md`, `compiler.md` | prima di lavorare su quella parte; se il file manca, vale l'architettura |
 | `docs/testing.md` | prima di scrivere codice o test, e prima di pubblicare un branch |
 | `docs/python.md` | prima di toccare codice o dipendenze Python |
+| `docs/<componente>-piano.md` | per sapere quale task viene dopo |
 | `docs/agents/issue-tracker.md` | per leggere o creare un ticket |
 | `CONTEXT.md` | per usare i termini del prodotto nel loro significato |
 
@@ -43,11 +44,12 @@ Un task è la cosa più piccola che si descrive in una riga. Un ticket = un task
 Funzionalità, correzioni e refactoring hanno un ticket; le piccole modifiche a documentazione o
 configurazione possono non averlo.
 
-1. **Ticket:** leggerlo, o crearlo se manca (`docs/agents/issue-tracker.md`).
+1. **Ticket:** leggerlo in `docs/tickets/`, o crearlo se manca (`docs/agents/issue-tracker.md`).
 2. **Branch:** nuovo, da `main` aggiornato.
 3. **Codice e test:** nello stesso task (`docs/testing.md`). Una dipendenza nuova si chiede
    all'utente prima di aggiungerla.
-4. **Controlli:** lanciare in locale quelli delle parti toccate (`docs/testing.md`) finché passano.
+4. **Controlli:** lanciare in locale quelli delle parti toccate (`docs/testing.md`) finché passano,
+   e spuntare il task nella lista di check.
 5. **Pubblicazione:** commit, `git push`, poi ci si ferma. La PR la scrive e la apre l'utente su
    GitHub; l'agente usa `gh pr create` solo se l'utente lo chiede.
 6. **Merge:** lo fa il collega dopo la revisione, in squash (su `main` resta un commit per PR). Il
@@ -56,7 +58,7 @@ configurazione possono non averlo.
 `main` è protetto: ci si arriva solo con una PR approvata e con i controlli verdi.
 
 La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, come è stato testato
-(unit, e2e eseguiti o no, con esito), quale ticket chiude (`Closes #<numero>`).
+(unit, e2e eseguiti o no, con esito), quale file di ticket realizza.
 
 ## Nomi
 
