@@ -41,6 +41,10 @@ web/
   tsconfig.json
   vite.config.ts          # configurazione di Vite e Vitest
   biome.json              # configurazione di lint e formattazione
+  public/                 # file che Vite copia nella build senza elaborarli
+    animations/
+      theme.js            # colori e caratteri delle animazioni
+      loader.js           # animazione di caricamento
   src/
     main.tsx              # monta l'applicazione nella pagina
     App.tsx               # componente principale
@@ -56,10 +60,28 @@ web/
 
 I comandi sono in `AGENTS.md`.
 
+## Animazioni
+
+In `web/public/animations/` sta il codice solo decorativo, copiato dal mockup. È tenuto separato dal
+codice React: JavaScript semplice, caricato da `index.html` con dei tag `<script>`, senza unit test,
+coverage, controllo dei tipi né lint (eccezione scritta in `AGENTS.md`).
+
+- `loader.js` copre la pagina all'apertura e poi si rimuove. Alla fine lancia l'evento
+  `asciiloader:done`, che servirà al saluto in chat. Testi e durata sono in `CONFIG`, in cima al file.
+- I colori di `theme.js` ripetono quelli di `src/App.css`: se cambiano, si cambiano in entrambi.
+
+La CI non si accorge se un'animazione si rompe. A ogni modifica si controlla nel browser che il
+loader compaia, sparisca e non lasci errori in console:
+
+- con il movimento attivo dura circa 5 secondi; con «Riduci movimento» acceso nel sistema si vede
+  solo il nome fermo per meno di un secondo;
+- `?p=0.5` nell'indirizzo blocca l'animazione al 50% (solo con il movimento attivo).
+
 ## Stato
 
 La pagina ha la disposizione del mockup `docs/scheletro_chat.html`: area mascotte (vuota) e area
 chat con barra del titolo e storico vuoto. Sotto gli 800 px le aree sono una sopra l'altra.
+All'apertura compare l'animazione di caricamento.
 
 In basso c'è una barra con la casella di testo e quattro pulsanti, per ora senza effetto:
 

@@ -234,7 +234,8 @@ privilegiato, timeout, limiti di CPU e memoria, niente shell-escape. Test che di
 
 - **Unit test** con coverage almeno al 90%: pytest per il codice Python, già nella CI; Vitest per
   `web`, nella CI con il file `web.yml`. Che Vitest soddisfi il criterio del corso è **[aperto]**. Ogni script
-  ha i suoi test. La pipeline si prova con il client finto, nessun test dipende da un modello.
+  ha i suoi test, tranne le animazioni decorative di `web/public/animations/` (`docs/web.md`). La
+  pipeline si prova con il client finto, nessun test dipende da un modello.
 - **E2E con Playwright** nella CI, con il sistema avviato dal compose e il client finto acceso:
   scrivi un testo, vedi lo stato, vedi l'anteprima, scarichi PDF e `.tex`; modello occupato e
   annulla. I passi sono in `docs/web-piano.md`. **[proposta]**
