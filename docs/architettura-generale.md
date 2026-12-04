@@ -42,7 +42,7 @@ rispettiamo:
 | unit test con pytest, coverage almeno 90% | `fail_under = 90` in `pyproject.toml`, verificato dalla pipeline |
 | test E2E con Playwright eseguiti nella pipeline | **da fare** (sezione 10) |
 | Dockerfile e workflow che pubblica un'immagine su ghcr.io | Dockerfile di `web` presente; workflow **da fare** (sezione 10) |
-| `AGENTS.md` e flusso di lavoro moderno | `AGENTS.md` e le skill condivise in `agent-skills/` |
+| `AGENTS.md` e flusso di lavoro moderno | `AGENTS.md` con i documenti collegati, ticket e PR revisionate |
 | README chiaro; codice, commenti e commit in inglese | README in italiano per scelta del team; codice, commenti, branch e commit in inglese |
 
 ## 3. Componenti
@@ -234,7 +234,7 @@ privilegiato, timeout, limiti di CPU e memoria, niente shell-escape. Test che di
 
 - **Unit test** con coverage almeno al 90%: pytest per il codice Python, già nella CI; Vitest per
   `web`, nella CI con il file `web.yml`. Che Vitest soddisfi il criterio del corso è **[aperto]**. Ogni script
-  ha i suoi test, tranne le animazioni decorative di `web/public/animations/` (`docs/web.md`). La
+  ha i suoi test, con l'eccezione scritta in `docs/testing.md`. La
   pipeline si prova con il client finto, nessun test dipende da un modello.
 - **E2E con Playwright** nella CI, con il sistema avviato dal compose e il client finto acceso:
   scrivi un testo, vedi lo stato, vedi l'anteprima, scarichi PDF e `.tex`; modello occupato e

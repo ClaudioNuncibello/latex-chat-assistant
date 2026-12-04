@@ -29,13 +29,17 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-packages --locked
 
-      # The folder to test is `testpaths` in the root pyproject.toml (tests/unit).
+      # The folders to test are `testpaths` in the root pyproject.toml.
       # pytest exits with code 5 when it collects no tests, so a wrong `testpaths`
       # turns the check red instead of passing silently.
       # Coverage is measured through `addopts` and fails below 90% (`fail_under`).
+      # While the repo has no Python file the step passes without running pytest;
+      # the first .py file turns the tests on again.
       - name: Run unit tests with coverage
-        run: uv run pytest
-
-      # Fails if .claude/skills or .agents/skills differ from agent-skills/
-      - name: Check agent skills are in sync
-        run: uv run python scripts/sync_agent_skills.py --check
+        shell: bash
+        run: |
+          if [ -z "$(git ls-files '*.py')" ]; then
+            echo "No Python files yet: unit tests skipped"
+          else
+            uv run pytest
+          fi

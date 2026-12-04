@@ -13,7 +13,7 @@ Stato: **bozza**. La fase 2 segue il mockup `docs/scheletro_chat.html`.
 - Un task = un branch = una PR. Il titolo della PR è indicato sotto ogni task.
 - I task si fanno nell'ordine scritto; ognuno parte da `main` aggiornato, dopo il merge di quelli da
   cui dipende.
-- Ogni task con del codice include i suoi **unit test** (regola di `AGENTS.md`).
+- Ogni task con del codice include i suoi **unit test** (regola di `docs/testing.md`).
 - Un task è finito quando vale quanto scritto in «Finito quando» e i controlli esistenti passano.
 - Se durante il lavoro un task risulta troppo grande, si divide e si aggiorna questo file.
 
@@ -79,11 +79,11 @@ Gli unit test arrivano già con ogni task. Questa fase aggiunge ciò che prova i
 
 | Task | Branch e titolo della PR | Contenuto | Finito quando |
 |---|---|---|---|
-| 3.1 Playwright | `test/web-playwright-setup`<br>`test(web): add playwright smoke test` | configurazione di Playwright (dipendenza `@playwright/test`) e un primo test in `web/tests/e2e/` sullo scheletro | il test passa in locale contro il container e il comando è in `AGENTS.md` |
-| 3.2 E2E nella CI | `chore/web-e2e-ci`<br>`chore(web): run e2e tests in ci` | Action che costruisce il container ed esegue gli end-to-end; regola aggiornata in `AGENTS.md` | gli end-to-end partono sulla PR |
+| 3.1 Playwright | `test/web-playwright-setup`<br>`test(web): add playwright smoke test` | configurazione di Playwright (dipendenza `@playwright/test`) e un primo test in `web/tests/e2e/` sullo scheletro | il test passa in locale contro il container e il comando è in `docs/testing.md` |
+| 3.2 E2E nella CI | `chore/web-e2e-ci`<br>`chore(web): run e2e tests in ci` | Action che costruisce il container ed esegue gli end-to-end; regola aggiornata in `docs/testing.md` | gli end-to-end partono sulla PR |
 | 3.3 Immagine | `chore/web-publish-image`<br>`chore(web): publish web image to ghcr` | workflow che pubblica l'immagine su ghcr.io; si decide se a ogni merge o su tag (domanda A5) | l'immagine pubblicata si scarica e si avvia |
 
-La 3.2 serve per il criterio del corso sugli E2E nella pipeline. Oggi `AGENTS.md` dice che si
+La 3.2 serve per il criterio del corso sugli E2E nella pipeline. Oggi `docs/testing.md` dice che si
 lanciano a mano e che la Action non li esegue: il task deve cambiare quella regola.
 
 ## Fase 4: pagina viva
