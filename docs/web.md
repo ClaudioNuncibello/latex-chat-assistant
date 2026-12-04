@@ -13,8 +13,8 @@ Serve la pagina in forma di chat. Cosa deve fare la pagina è in `docs/architett
 | Unit test | Vitest con jsdom, coverage almeno al 90% |
 | Lint e formattazione | Biome (`web/biome.json`) |
 
-- La logica dell'interfaccia sta nella pagina, quindi nel browser. In `web` non c'è un backend
-  scritto da noi.
+- La logica dell'interfaccia sta nella pagina, quindi nel browser. In `web` non c'è codice lato
+  server scritto da noi.
 - nginx serve i file statici. Quando ci sarà la pipeline, inoltrerà anche `/api/*`: il browser parla
   con un solo indirizzo e la pipeline resta sulla rete Docker.
 
@@ -60,13 +60,36 @@ web/
       test_PromptBar.tsx
 ```
 
-I comandi sono in `AGENTS.md`.
+## Dipendenze
+
+- `web` è un progetto npm autonomo: `package.json` e `package-lock.json` stanno in `web/`. Il
+  lockfile (le versioni bloccate) si modifica solo con npm.
+- Una dipendenza si aggiunge da `web/` con `npm install <pacchetto>`.
+- L'immagine installa dal lockfile, con `npm ci`.
+
+## Comandi
+
+Dalla cartella `web/` (serve Node 24):
+
+```
+npm ci                       # installa i pacchetti dal lockfile
+npm run dev                  # server di sviluppo di Vite
+```
+
+Container, dalla radice:
+
+```
+docker build -t latex-chat-web web                                             # immagine
+docker run --rm --name latex-chat-web -p 127.0.0.1:8080:8080 latex-chat-web    # http://127.0.0.1:8080
+```
+
+Test e controlli sono in `docs/testing.md`. Un comando nuovo si aggiunge qui.
 
 ## Animazioni
 
 In `web/public/animations/` sta il codice solo decorativo, copiato dal mockup. È tenuto separato dal
 codice React: HTML e JavaScript semplice, senza unit test,
-coverage e controllo dei tipi (eccezione scritta in `AGENTS.md`). Lint e formattazione di Biome
+coverage e controllo dei tipi (eccezione scritta in `docs/testing.md`). Lint e formattazione di Biome
 valgono anche qui.
 
 - `loader.js` copre la pagina all'apertura e poi si rimuove. Alla fine lancia l'evento

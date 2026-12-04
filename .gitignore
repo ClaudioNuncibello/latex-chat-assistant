@@ -13,8 +13,10 @@ __pycache__/
 !.env.example
 secrets/
 
-# Impostazioni locali degli agenti (le skill condivise invece si versionano)
+# Impostazioni locali e skill degli agenti: ognuno tiene le proprie
 .claude/settings.local.json
+.claude/skills/
+.agents/
 
 # Output di LaTeX e della compilazione
 *.aux
