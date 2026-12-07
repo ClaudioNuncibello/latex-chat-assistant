@@ -1,0 +1,247 @@
+# Architettura
+
+Tre componenti nostre, ognuna in un container Docker: `web` serve la pagina chat, `pipeline`
+converte il testo in `.tex` con un modello linguistico (LLM), `compiler` compila il `.tex` in PDF in
+un ambiente isolato. Oggi esiste solo `web`, con la pagina statica; `pipeline`, `compiler` e il
+compose sono progettati ma non ancora scritti.
+
+## Componenti
+
+```
+ browser ──HTTP──► web ──HTTP──► pipeline ──HTTP──► compiler
+                  (pagina)         │   │            (TeX Live, senza rete)
+                                   │   └──HTTPS──► API OpenAI
+                                   └──HTTP──► ollama (modello locale)
+```
+
+| Componente | Cosa fa | Cosa non fa | Oggi |
+|---|---|---|---|
+| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | pagina statica, senza chiamate di rete |
+| `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | non esiste |
+| `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | non esiste |
+| `ollama` | server del modello locale, immagine ufficiale `ollama/ollama`, modelli in un volume | nessun codice nostro | non esiste |
+
+Il client verso l'LLM non è una componente: è un modulo della pipeline. `ollama` è un container di
+terzi.
+
+Un file compose in radice avvia l'insieme. Reti Docker:
+
+- `web` raggiunge solo la pipeline;
+- la pipeline raggiunge `compiler`, `ollama` e, solo per il backend API, internet in uscita;
+- `compiler` sta in una rete interna senza accesso a internet.
+
+Solo `web` pubblica una porta, e solo su `127.0.0.1`: il sistema è per uso locale, un utente alla
+volta, senza login.
+
+## Flusso di una richiesta
+
+1. L'utente scrive il testo, sceglie il backend e invia.
+2. La pagina manda il testo alla pipeline, attraverso `web`. La pipeline risponde subito con
+   l'identificativo del job: la richiesta è asincrona.
+3. La pipeline divide il testo in blocchi (paragrafi, titoli, elenchi).
+4. Per ogni blocco chiede la conversione all'LLM, controlla la risposta e tiene il frammento LaTeX.
+5. La pipeline monta i frammenti nel preambolo fisso e ottiene il `.tex`.
+6. La pipeline manda il `.tex` al compilatore, che restituisce il PDF.
+7. La pagina riceve lo stato del job durante tutto il percorso; alla fine mostra il PDF e permette
+   di scaricare PDF e `.tex`.
+
+## Come parlano le componenti
+
+### Pagina e pipeline
+
+HTTP. Lo stato del job arriva alla pagina con **SSE** (Server-Sent Events: il server manda
+aggiornamenti sulla stessa connessione HTTP), senza WebSocket né polling. Un job alla volta.
+
+nginx, dentro `web`, inoltra `/api/*` alla pipeline: il browser parla con un solo indirizzo e la
+pipeline resta sulla rete Docker. L'inoltro non c'è ancora in `web/nginx.conf`.
+
+La pipeline ascolta sulla porta 8000, raggiungibile solo dalla rete Docker.
+
+| Richiesta | Scopo |
+|---|---|
+| `GET /api/status` | modello libero o occupato, backend disponibili, test mode acceso o no |
+| `POST /api/jobs` | nuovo job, con corpo `{"text": "...", "backend": "local"}` (`backend` vale `local` o `api`); risponde `202` `{"id": "..."}` |
+| `GET /api/jobs/{id}/events` | flusso SSE con lo stato e il progresso per blocco |
+| `DELETE /api/jobs/{id}` | annulla il job |
+| `GET /api/jobs/{id}/pdf` | il PDF, `application/pdf`, mostrabile nel browser (`inline`) |
+| `GET /api/jobs/{id}/tex` | il sorgente `.tex`, come testo |
+
+La pipeline conserva in memoria solo il risultato dell'ultimo job.
+
+### Pipeline e compilatore
+
+Il compilatore è un servizio HTTP sempre acceso (ADR 0001): la pipeline invia il `.tex` e riceve il
+PDF oppure l'errore.
+
+| Richiesta | Corpo | Risposta |
+|---|---|---|
+| `POST /compile` | `{"tex": "..."}` | `200` `application/pdf`; `422` con l'errore del compilatore, riservato a quando si compilerà davvero |
+
+Porta 8000, raggiungibile solo dalla rete Docker. La pipeline legge l'indirizzo dalla variabile
+d'ambiente `COMPILER_URL`, predefinito `http://compiler:8000`.
+
+### Pipeline e LLM
+
+- Il client sta dentro la pipeline, dietro un'unica interfaccia, `LlmClient`.
+- L'LLM produce solo il corpo del documento, un blocco alla volta, in JSON con schema; il preambolo
+  è fisso e l'LLM non lo vede (ADR 0002).
+- Backend locale: il container `ollama`. Backend API: l'SDK ufficiale `openai`, dipendenza già
+  approvata, da aggiungere con il codice che la usa.
+
+## `web`
+
+| Parte | Scelta |
+|---|---|
+| Pagina | React e TypeScript, costruita con Vite |
+| Server | nginx, immagine `nginxinc/nginx-unprivileged` (utente non privilegiato, porta 8080) |
+| Pacchetti | npm, progetto autonomo in `web/` |
+| Unit test | Vitest con jsdom |
+| Lint e formattazione | Biome |
+
+- La logica dell'interfaccia sta nel browser: in `web` non c'è codice lato server scritto da noi.
+- `web/Dockerfile` ha due fasi: Node 24 installa i pacchetti e costruisce la pagina, poi l'immagine
+  finale riceve solo nginx e i file statici. Il contesto di build è `web/`; `web/.dockerignore`
+  esclude pacchetti, file generati, test e file `.env`.
+- Cartelle: `web/src/` per il codice React, `web/tests/unit/` per i suoi test, `web/public/` per i
+  file che Vite copia nella build senza elaborarli.
+
+### Animazioni
+
+Il codice solo decorativo sta in `web/public/animations/`, separato dal codice React: HTML e
+JavaScript semplice.
+
+- `theme.js`: colori e caratteri, usati dal loader e dalla mascotte.
+- `loader.js`: animazione di caricamento, caricata da `web/index.html`. Copre la pagina all'apertura
+  e poi si rimuove.
+- `mascot.html` e `mascot.js`: il robottino animato, una pagina a sé che `App.tsx` mostra in un
+  `iframe`.
+
+### Stato oggi
+
+La pagina segue il mockup `docs-legacy/scheletro_chat.html`:
+
+- area della mascotte e area chat con barra del titolo e storico vuoto; sotto gli 800 px di
+  larghezza le due aree stanno una sopra l'altra;
+- all'apertura compare l'animazione di caricamento;
+- in basso una barra con la casella di testo e quattro pulsanti ancora senza effetto: «stato»,
+  «modello: locale», «anteprima», «invia».
+
+## `pipeline`
+
+Python, con FastAPI eseguita da Uvicorn; httpx per chiamare il compilatore e per i test dell'API.
+
+```
+pipeline/
+  pyproject.toml
+  Dockerfile
+  .dockerignore
+  fixtures/
+    document.tex          # il .tex fisso
+  latex_pipeline/
+    api.py                # le richieste HTTP
+    jobs.py               # crea il job e ne conserva il risultato
+    compiler_client.py    # chiama il compilatore
+  tests/
+    unit/
+```
+
+La logica di conversione esiste già in una repo di prova privata e si porta qui un pezzo alla volta,
+in file separati dentro `latex_pipeline/`, ognuno con i suoi test:
+
+- **divisione in blocchi**: ogni blocco ha un identificativo stabile, l'hash del contenuto;
+- **client LLM**, dietro `LlmClient`;
+- **controlli** sulla risposta dell'LLM, tra cui l'elenco dei comandi LaTeX vietati;
+- **assemblaggio** del `.tex`.
+
+Sopra questa logica si costruiscono l'API HTTP, il gestore dei job (modello occupato, annulla, SSE)
+e il client verso il compilatore. Il progresso per blocco alimenta il flusso SSE e dà i punti in cui
+un job si può annullare.
+
+**Contratto con l'LLM.** Per ogni blocco entrano il testo italiano e il tipo di blocco. Esce un JSON
+con `block_id`, `block_type`, `latex` (solo il corpo), `confidence`, `ambiguities`, `notes`. Lo
+schema si controlla in Python. Tipi di blocco in uscita: `paragraph`, `heading`, `list`,
+`display_math` (l'LLM può trasformare un paragrafo in una formula isolata).
+
+**Prompt.** File versionati, mai sparsi nel codice; gli esempi few-shot stanno in un file separato.
+
+**Template fisso.** Il preambolo ha un segnaposto per il corpo: classe `article`, `babel` in
+italiano, `amsmath`, `amssymb`, `amsthm`. Non si genera né si modifica mentre il sistema gira.
+
+**LLM finto.** Sostituisce il modello: per ogni blocco restituisce un frammento LaTeX fisso, uno per
+tipo di blocco, dentro un JSON valido con il `block_id` della richiesta, quindi passa per tutti i
+controlli veri. Si accende solo con una variabile d'ambiente interna e non ha una voce nel
+selettore: nella pagina compare come backend «locale». Serve agli unit test della pipeline, agli
+end-to-end nella CI e allo sviluppo di `web` e `compiler` prima che la pipeline sia completa.
+
+## `compiler`
+
+Python, con FastAPI eseguita da Uvicorn. TeX Live non c'è ancora.
+
+```
+compiler/
+  pyproject.toml
+  Dockerfile
+  .dockerignore
+  fixtures/
+    document.pdf          # il PDF fisso
+  latex_compiler/
+    api.py
+  tests/
+    unit/
+```
+
+## Sicurezza
+
+Il LaTeX prodotto dall'LLM non è attendibile, e neanche il testo dell'utente.
+
+| Chi o cosa | Rischio | Difesa |
+|---|---|---|
+| Testo dell'utente | comandi LaTeX o istruzioni per il modello | il modello vede solo il blocco; la sua risposta passa dai controlli |
+| Risposta dell'LLM | `\write18`, `\input` di file, `\openout`, ridefinizioni | elenco di comandi vietati, rifiutati prima dell'assemblaggio; preambolo fisso |
+| Il `.tex` | lettura o scrittura di file dell'host, esecuzione di comandi, rete | compilazione solo nel container `compiler` |
+| Server LLM | esposizione sulla rete | `ollama` raggiungibile solo dalla pipeline |
+
+## Struttura del repo
+
+Ogni componente ha la sua cartella, con dentro codice, configurazione, `Dockerfile` e test. In
+radice:
+
+- `docs/`: la documentazione;
+- `scripts/`: strumenti del repo, oggi vuota;
+- `tests/`: test che non appartengono a una componente, oggi vuota. `tests/unit/scripts/` per i
+  test degli script, `tests/e2e/system/` per i percorsi che attraversano più componenti.
+
+### Python
+
+Le componenti Python formano un **workspace uv** (più progetti che condividono un solo file di
+versioni bloccate):
+
+- un `pyproject.toml` nella radice, più uno per ogni componente con le sue dipendenze; la radice
+  elenca le componenti in `members`, oggi vuoto;
+- un solo `uv.lock`, nella radice;
+- il gruppo `dev` (pytest, pytest-cov, ruff, ty) sta nel `pyproject.toml` della radice, comune a
+  script e componenti;
+- ogni immagine Docker installa solo la sua componente, con `uv sync --package <componente>`.
+
+Oggi la repo non contiene codice Python.
+
+### Test
+
+- Ogni componente tiene i suoi test in `<componente>/tests/unit/`, un file `test_<file>` per ogni
+  file testato, ed eventualmente in `<componente>/tests/e2e/`.
+- pytest esegue solo le cartelle elencate in `testpaths`, nel `pyproject.toml` della radice.
+- La coverage Python misura tutti i file `.py` del repo tranne quelli nelle cartelle `tests`.
+- Per `web`, Vitest soddisfa il criterio del corso sugli unit test.
+- Le immagini Docker finali non contengono i test.
+
+### CI
+
+Tre GitHub Action in `.github/workflows/` girano su ogni PR e su ogni push su `main`:
+
+| File | Cosa esegue |
+|---|---|
+| `test.yml` | pytest con coverage su Linux, Windows e macOS; salta i test finché la repo non ha file `.py` |
+| `lint.yml` | `ruff check`, `ruff format --check`, `ty check` |
+| `web.yml` | Biome, Vitest con coverage, controllo dei tipi |
+
+Per ora non eseguono gli end-to-end né la build Docker.

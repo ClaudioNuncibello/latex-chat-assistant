@@ -320,7 +320,7 @@ variabile d'ambiente, inoltro `/api/*` da nginx, porta su `127.0.0.1`, animazion
 ## Checklist
 
 - [x] `docs/ideation/IDEA.md`
-- [ ] `docs/skeleton/ARCHITECTURE.md`
+- [x] `docs/skeleton/ARCHITECTURE.md`
 - [ ] `docs/skeleton/ROADMAP.md`
 - [ ] `GLOSSARY.md`
 - [ ] `docs/adr/` (0001, 0002)
