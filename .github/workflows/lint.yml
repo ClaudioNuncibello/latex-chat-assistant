@@ -36,3 +36,19 @@ jobs:
       - name: Type check pipeline with ty
         working-directory: pipeline
         run: uv run ty check
+
+      - name: Install compiler dependencies
+        working-directory: compiler
+        run: uv sync --locked
+
+      - name: Lint compiler with ruff
+        working-directory: compiler
+        run: uv run ruff check .
+
+      - name: Check compiler formatting with ruff
+        working-directory: compiler
+        run: uv run ruff format --check --diff .
+
+      - name: Type check compiler with ty
+        working-directory: compiler
+        run: uv run ty check

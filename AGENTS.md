@@ -35,6 +35,8 @@ docker build -t latex-chat-web web
 docker run --rm --name latex-chat-web -p 127.0.0.1:8080:8080 latex-chat-web    # http://127.0.0.1:8080
 docker build -t latex-chat-pipeline pipeline
 docker run --rm -p 127.0.0.1:8000:8000 latex-chat-pipeline   # http://127.0.0.1:8000/api/status
+docker build -t latex-chat-compiler compiler
+docker run --rm -p 127.0.0.1:8001:8000 latex-chat-compiler   # POST http://127.0.0.1:8001/compile
 ```
 
 Un comando nuovo si aggiunge qui.

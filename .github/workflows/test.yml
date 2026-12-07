@@ -34,3 +34,11 @@ jobs:
       - name: Run pipeline unit tests
         working-directory: pipeline
         run: uv run pytest
+
+      - name: Install compiler dependencies
+        working-directory: compiler
+        run: uv sync --locked
+
+      - name: Run compiler unit tests
+        working-directory: compiler
+        run: uv run pytest

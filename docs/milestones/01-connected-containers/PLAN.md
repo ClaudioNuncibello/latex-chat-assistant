@@ -614,7 +614,7 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
     `compiler/fixtures/document.pdf` e `ls -R /app` nell'immagine non mostra `tests`
   - *Satisfies* AC-3, AC-5
   - *Commit* `feat(compiler): add docker image`
-- [ ] **2.3 Aggiungere il compilatore alla CI e ad `AGENTS.md`** — passo 10
+- [x] **2.3 Aggiungere il compilatore alla CI e ad `AGENTS.md`** — passo 10
   - *Done when* `test.yml` e `lint.yml` hanno i passi di `compiler` dentro i job esistenti, con i
     nomi dei job invariati, e `AGENTS.md` ha i comandi `docker` del compilatore
   - *Satisfies* AC-16
