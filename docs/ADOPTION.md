@@ -318,6 +318,23 @@ prodotto per un blocco.
 Raccomandata: voce a sé in GLOS; «frammento» resta da evitare solo come sinonimo di Blocco.
 Risposta: come raccomandato.
 
+**D12. `uv run pytest` va tra i comandi di AGENTS?** Oggi fallisce: nessun test Python, coverage 0%
+sotto la soglia del 90%. La CI lo salta finché non c'è un file `.py`.
+Raccomandata: scriverlo, con la nota che fallisce fino al primo test Python.
+Risposta: come raccomandato.
+
+**D13. I comandi non verificati (`npm run dev`, `docker build`, `docker run`) vanno in AGENTS?**
+Non si lanciano nell'audit: uno resta acceso, gli altri hanno effetti fuori dal progetto.
+Raccomandata: sì, segnati «(non verificato)».
+Risposta: come raccomandato.
+
+**D14. In che lingua e forma va il merge commit di una milestone su `main`?** Il workflow vuole il
+messaggio in italiano; il corso chiede commit in inglese e in Conventional Commits; una milestone
+tocca più componenti.
+Raccomandata: in inglese, titolo `<tipo>(repo): ...`; il corpo dice cosa è stato consegnato, come
+verificarlo e cosa resta aperto.
+Risposta: come raccomandato.
+
 ## ADR
 
 Superano i tre criteri (difficile da cambiare, sorprendente senza contesto, frutto di una scelta
@@ -339,4 +356,4 @@ variabile d'ambiente, inoltro `/api/*` da nginx, porta su `127.0.0.1`, animazion
 - [x] `docs/skeleton/ROADMAP.md`
 - [x] `GLOSSARY.md`
 - [x] `docs/adr/` (0001, 0002)
-- [ ] `AGENTS.md`
+- [x] `AGENTS.md`
