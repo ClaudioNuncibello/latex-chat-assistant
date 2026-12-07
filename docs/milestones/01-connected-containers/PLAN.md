@@ -513,11 +513,11 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
       in chat.» e la formula ∫₀^∞ e^(−x²) dx = √π / 2. Il suo SHA-256 è
       `9a0dfae5edc541e14063226d5805571f9c95ad2d8f4be1de04d0be2bfff8452c`, e `docs/prova.pdf` non
       esiste più.
-- [ ] AC-3 → passi 5, 9: le immagini `latex-chat-pipeline` e `latex-chat-compiler` si costruiscono,
+- [x] AC-3 → passi 5, 9: le immagini `latex-chat-pipeline` e `latex-chat-compiler` si costruiscono,
       i container si avviano, e `ls -R /app` nelle due immagini non mostra `tests`.
 - [x] AC-4 → passi 4, 5: `GET /api/status` sulla pipeline risponde `200` `{"status": "ok"}`, sia
       nello unit test sia sul container avviato da solo.
-- [ ] AC-5 → passi 8, 9: `POST /compile` con `{"tex": "qualunque testo"}` risponde `200`, tipo
+- [x] AC-5 → passi 8, 9: `POST /compile` con `{"tex": "qualunque testo"}` risponde `200`, tipo
       `application/pdf`, con gli stessi byte di `compiler/fixtures/document.pdf`.
 - [x] AC-6 → passo 8: `POST /compile` con corpo vuoto, corpo non JSON, senza `tex` o con `tex` non
       testuale risponde `400`, senza PDF.
@@ -609,7 +609,7 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
     passo 8
   - *Satisfies* AC-2, AC-5, AC-6, AC-15
   - *Commit* `feat(compiler): return fixed pdf from compile endpoint`
-- [ ] **2.2 Scrivere l'immagine del compilatore** — passo 9
+- [x] **2.2 Scrivere l'immagine del compilatore** — passo 9
   - *Done when* la prova del passo 9 riesce: il PDF scaricato ha gli stessi byte di
     `compiler/fixtures/document.pdf` e `ls -R /app` nell'immagine non mostra `tests`
   - *Satisfies* AC-3, AC-5
