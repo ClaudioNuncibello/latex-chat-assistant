@@ -124,6 +124,9 @@ In basso c'è una barra con la casella di testo e quattro pulsanti, per ora senz
 | anteprima | aprire e chiudere l'anteprima, una finestra sopra il chatbot che lo copre quasi del tutto |
 | invia | inviare il testo |
 
+Per lo skeleton il PDF arriva come messaggio in chat, in stile allegato. La finestra di anteprima è
+rimandata e il pulsante «anteprima» resta senza effetto.
+
 I passi successivi sono in `docs/web-piano.md`.
 
 ## Aperto

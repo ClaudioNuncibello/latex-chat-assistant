@@ -9,6 +9,22 @@ divide, e si aggiornano ticket e lista.
 Stack e container sono descritti in `docs/web.md`. Gli end-to-end si scrivono con Playwright in
 TypeScript.
 
+## Skeleton
+
+Prima di continuare le fasi si costruisce lo skeleton: tutti i container collegati, con pipeline e
+compilatore finti. Traguardo: si scrive in chat, arriva il PDF allegato, si apre e si scaricano PDF
+e `.tex`. Finché non è finito, vale quest'ordine:
+
+1. [`pipeline` 1.1](tickets/pipeline/1.1-skeleton.md)
+2. [`compiler` 1.1](tickets/compiler/1.1-skeleton.md)
+3. [4.1 Compose](tickets/web/4.1-compose.md)
+4. [4.2 Inoltro](tickets/web/4.2-api-proxy.md)
+5. [`pipeline` 1.2](tickets/pipeline/1.2-pass-job.md)
+6. [2.3 Messaggi](tickets/web/2.3-chat-messages.md)
+7. [4.5 Invio](tickets/web/4.5-submit-text.md) e [4.6 Avanzamento](tickets/web/4.6-job-progress.md)
+8. [4.13 PDF allegato](tickets/web/4.13-pdf-attachment.md)
+9. [3.1 Playwright](tickets/web/3.1-playwright-setup.md) e [3.2 E2E nella CI](tickets/web/3.2-e2e-ci.md)
+
 ## Fase 1: container con configurazione base
 
 - [x] [1.1, 1.2 e 1.3 Stack, container nginx e progetto React](tickets/web/1.1-react-container.md)
@@ -49,6 +65,8 @@ Si inizia quando è disponibile il container della pipeline, anche solo con l'LL
 - [ ] [4.10 Sorgente](tickets/web/4.10-tex-source.md)
 - [ ] [4.11 Annulla](tickets/web/4.11-cancel-job.md)
 - [ ] [4.12 Rigenera](tickets/web/4.12-regenerate.md)
+- [ ] [4.13 PDF allegato](tickets/web/4.13-pdf-attachment.md)
+- [ ] [4.14 Stati intermedi](tickets/web/4.14-job-states.md)
 
 ## Da chiarire
 
