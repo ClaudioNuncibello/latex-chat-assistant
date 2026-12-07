@@ -551,7 +551,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
       `main` compaiono con i loro nomi attuali. Ogni azione git per questa prova (commit di prova,
       push, revert) solo su istruzione esplicita dell'utente. (manuale: non spuntare, riportare
       come in attesa)
-- [ ] AC-17 → passo 1: l'utente ha confermato che chi lavora alla logica della pipeline è stato
+- [x] AC-17 → passo 1: l'utente ha confermato che chi lavora alla logica della pipeline è stato
       avvisato prima della creazione di `pipeline/`. (manuale: non spuntare, riportare come in
       attesa)
 - [x] AC-18 → passi 2, 7: nessun riferimento al workspace uv resta nelle istruzioni e nella CI.
