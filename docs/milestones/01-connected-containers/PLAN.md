@@ -515,7 +515,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
       esiste più.
 - [ ] AC-3 → passi 5, 9: le immagini `latex-chat-pipeline` e `latex-chat-compiler` si costruiscono,
       i container si avviano, e `ls -R /app` nelle due immagini non mostra `tests`.
-- [ ] AC-4 → passi 4, 5: `GET /api/status` sulla pipeline risponde `200` `{"status": "ok"}`, sia
+- [x] AC-4 → passi 4, 5: `GET /api/status` sulla pipeline risponde `200` `{"status": "ok"}`, sia
       nello unit test sia sul container avviato da solo.
 - [ ] AC-5 → passi 8, 9: `POST /compile` con `{"tex": "qualunque testo"}` risponde `200`, tipo
       `application/pdf`, con gli stessi byte di `compiler/fixtures/document.pdf`.
@@ -587,7 +587,7 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
     `uv run ty check`; lo SHA-256 di `pipeline/fixtures/document.tex` è quello del passo 4
   - *Satisfies* AC-1, AC-4, AC-15, AC-16, AC-17
   - *Commit* `feat(pipeline): replace uv workspace with standalone pipeline project`
-- [ ] **1.2 Scrivere l'immagine della pipeline** — passo 5
+- [x] **1.2 Scrivere l'immagine della pipeline** — passo 5
   - *Done when* la prova del passo 5 riesce: `curl` risponde `200` `{"status":"ok"}` e
     `ls -R /app` nell'immagine non mostra `tests`
   - *Satisfies* AC-3, AC-4
