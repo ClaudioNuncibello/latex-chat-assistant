@@ -29,7 +29,7 @@ jobs:
         working-directory: pipeline
         run: uv sync --locked
 
-      # pytest exits with code 5 when it collects no tests, so a wrong `testpaths`
+      # pytest exits with code 5 when it collects no tests, so a wrong test folder
       # turns the check red instead of passing silently.
       - name: Run pipeline unit tests
         working-directory: pipeline

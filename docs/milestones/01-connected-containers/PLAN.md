@@ -554,7 +554,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
 - [ ] AC-17 → passo 1: l'utente ha confermato che chi lavora alla logica della pipeline è stato
       avvisato prima della creazione di `pipeline/`. (manuale: non spuntare, riportare come in
       attesa)
-- [ ] AC-18 → passi 2, 7: nessun riferimento al workspace uv resta nelle istruzioni e nella CI.
+- [x] AC-18 → passi 2, 7: nessun riferimento al workspace uv resta nelle istruzioni e nella CI.
       - **Ricerca:** `grep -rnwE 'workspace|all-packages|members|testpaths' AGENTS.md README.md .github/`
         e `grep -rn 'uv sync --package' AGENTS.md README.md .github/` non trovano niente, e nella
         radice non esistono `pyproject.toml`, `uv.lock` né `.python-version`.
@@ -592,7 +592,7 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
     `ls -R /app` nell'immagine non mostra `tests`
   - *Satisfies* AC-3, AC-4
   - *Commit* `feat(pipeline): add docker image`
-- [ ] **1.3 Aggiornare `AGENTS.md` per le componenti Python autonome** — passo 7
+- [x] **1.3 Aggiornare `AGENTS.md` per le componenti Python autonome** — passo 7
   - *Done when* i due `grep` del passo 7 non trovano niente
   - *Satisfies* AC-18
   - *Commit* `docs(repo): document standalone python components`
