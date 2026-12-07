@@ -303,6 +303,15 @@ insieme a D1.
 Risposta: chiuso, Vitest va bene. ARCH e AGENTS riportano Vitest per `web` come conforme al
 criterio del corso; nessuna domanda aperta.
 
+**D10. Il collega può lavorare in parallelo all'utente?** Mentre l'utente fa m01–m04, il collega
+vorrebbe fare `ollama` e la pipeline vera, poi collegarli allo skeleton.
+Raccomandata: sì, su due percorsi. Dopo m01 il collega fa la prova di `ollama` (fuori da `main`),
+poi m05 e m06; l'ultimo task di m05 sostituisce la modalità *pass* dopo aver portato nel branch
+`main` con m03 e m04. ROAD aggiunge per ogni milestone le dipendenze e l'ambito.
+Risposta: come raccomandato. Ogni milestone si assegna a una persona con tutte le sue parti, pagina
+compresa, così ognuno lavora nel proprio ambito; si inizia una milestone quando quelle da cui
+dipende sono su `main`. La prova di `ollama` esce da m06 e va prima di m05.
+
 ## ADR
 
 Superano i tre criteri (difficile da cambiare, sorprendente senza contesto, frutto di una scelta
@@ -321,7 +330,7 @@ variabile d'ambiente, inoltro `/api/*` da nginx, porta su `127.0.0.1`, animazion
 
 - [x] `docs/ideation/IDEA.md`
 - [x] `docs/skeleton/ARCHITECTURE.md`
-- [ ] `docs/skeleton/ROADMAP.md`
+- [x] `docs/skeleton/ROADMAP.md`
 - [ ] `GLOSSARY.md`
 - [ ] `docs/adr/` (0001, 0002)
 - [ ] `AGENTS.md`
