@@ -312,6 +312,12 @@ Risposta: come raccomandato. Ogni milestone si assegna a una persona con tutte l
 compresa, così ognuno lavora nel proprio ambito; si inizia una milestone quando quelle da cui
 dipende sono su `main`. La prova di `ollama` esce da m06 e va prima di m05.
 
+**D11. «Frammento» è un termine del glossario?** `CONTEXT.md` lo mette tra le parole da evitare per
+il Blocco, ma `architettura-generale.md` (§4, §6.3) e la voce «LLM finto» lo usano per il LaTeX
+prodotto per un blocco.
+Raccomandata: voce a sé in GLOS; «frammento» resta da evitare solo come sinonimo di Blocco.
+Risposta: come raccomandato.
+
 ## ADR
 
 Superano i tre criteri (difficile da cambiare, sorprendente senza contesto, frutto di una scelta
@@ -331,6 +337,6 @@ variabile d'ambiente, inoltro `/api/*` da nginx, porta su `127.0.0.1`, animazion
 - [x] `docs/ideation/IDEA.md`
 - [x] `docs/skeleton/ARCHITECTURE.md`
 - [x] `docs/skeleton/ROADMAP.md`
-- [ ] `GLOSSARY.md`
+- [x] `GLOSSARY.md`
 - [ ] `docs/adr/` (0001, 0002)
 - [ ] `AGENTS.md`
