@@ -569,3 +569,68 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
 
 Quando una decisione presa durante il lavoro devia da questo piano o lo estende, aggiungere subito
 una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo piano.
+
+## Tasks
+
+### Group 1 — pipeline autonoma, nel container e in CI
+
+- *Branch* `m01-t1-pipeline`
+- *Depends on* nothing
+- *Try it* `docker build -t latex-chat-pipeline pipeline`, poi
+  `docker run --rm -p 127.0.0.1:8000:8000 latex-chat-pipeline` e
+  `curl -i http://127.0.0.1:8000/api/status`
+
+- [ ] **1.1 Sostituire il workspace uv con il progetto `pipeline`** — passi 1–4, 6
+  - *Done when* l'utente ha confermato l'avviso del passo 1 prima di creare `pipeline/`; nella
+    radice non ci sono `pyproject.toml`, `uv.lock` né `.python-version`; da `pipeline/` passano
+    `uv run pytest` (coverage almeno 90%), `uv run ruff check .`, `uv run ruff format --check .` e
+    `uv run ty check`; lo SHA-256 di `pipeline/fixtures/document.tex` è quello del passo 4
+  - *Satisfies* AC-1, AC-4, AC-15, AC-16, AC-17
+  - *Commit* `feat(pipeline): replace uv workspace with standalone pipeline project`
+- [ ] **1.2 Scrivere l'immagine della pipeline** — passo 5
+  - *Done when* la prova del passo 5 riesce: `curl` risponde `200` `{"status":"ok"}` e
+    `ls -R /app` nell'immagine non mostra `tests`
+  - *Satisfies* AC-3, AC-4
+  - *Commit* `feat(pipeline): add docker image`
+- [ ] **1.3 Aggiornare `AGENTS.md` per le componenti Python autonome** — passo 7
+  - *Done when* i due `grep` del passo 7 non trovano niente
+  - *Satisfies* AC-18
+  - *Commit* `docs(repo): document standalone python components`
+
+### Group 2 — il compilatore
+
+- *Branch* `m01-t2-compiler`
+- *Depends on* Group 1
+
+- [ ] **2.1 Creare il progetto `compiler` con il PDF fisso e `POST /compile`** — passo 8
+  - *Done when* da `compiler/` passano `uv run pytest` (coverage almeno 90%),
+    `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check`;
+    `docs/prova.pdf` non esiste più e lo SHA-256 di `compiler/fixtures/document.pdf` è quello del
+    passo 8
+  - *Satisfies* AC-2, AC-5, AC-6, AC-15
+  - *Commit* `feat(compiler): return fixed pdf from compile endpoint`
+- [ ] **2.2 Scrivere l'immagine del compilatore** — passo 9
+  - *Done when* la prova del passo 9 riesce: il PDF scaricato ha gli stessi byte di
+    `compiler/fixtures/document.pdf` e `ls -R /app` nell'immagine non mostra `tests`
+  - *Satisfies* AC-3, AC-5
+  - *Commit* `feat(compiler): add docker image`
+- [ ] **2.3 Aggiungere il compilatore alla CI e ad `AGENTS.md`** — passo 10
+  - *Done when* `test.yml` e `lint.yml` hanno i passi di `compiler` dentro i job esistenti, con i
+    nomi dei job invariati, e `AGENTS.md` ha i comandi `docker` del compilatore
+  - *Satisfies* AC-16
+  - *Commit* `chore(compiler): add compiler to ci and agent commands`
+
+### Group 3 — inoltro da nginx e compose
+
+- *Branch* `m01-t3-compose`
+- *Depends on* Group 1, Group 2
+
+- [ ] **3.1 Far inoltrare `/api/` da nginx alla pipeline** — passo 11
+  - *Done when* la prova del passo 11 riesce: `web` avviata da sola mostra la pagina e
+    `/api/status` risponde `502` entro circa 5 secondi
+  - *Satisfies* AC-14
+  - *Commit* `feat(web): proxy api requests to pipeline`
+- [ ] **3.2 Scrivere il compose e i suoi comandi** — passo 12
+  - *Done when* con `docker compose up --build` le verifiche manuali di AC-7…AC-13 riescono
+  - *Satisfies* AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13
+  - *Commit* `feat(repo): add compose file for the three containers`
