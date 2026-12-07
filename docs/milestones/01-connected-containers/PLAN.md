@@ -505,7 +505,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
 
 ## Criteri di accettazione
 
-- [ ] AC-1 → passo 4: `pipeline/fixtures/document.tex` coincide carattere per carattere con il
+- [x] AC-1 → passo 4: `pipeline/fixtures/document.tex` coincide carattere per carattere con il
       testo del passo 4. `shasum -a 256 pipeline/fixtures/document.tex` dà
       `75dc16e22ed41fefa252c788207cd2d62c1eeb7c7f4ab3e7ac77d80d5ba58ad3`.
 - [ ] AC-2 → passo 8: `compiler/fixtures/document.pdf` si apre e mostra il titolo «Documento di
@@ -515,7 +515,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
       esiste più.
 - [ ] AC-3 → passi 5, 9: le immagini `latex-chat-pipeline` e `latex-chat-compiler` si costruiscono,
       i container si avviano, e `ls -R /app` nelle due immagini non mostra `tests`.
-- [ ] AC-4 → passi 4, 5: `GET /api/status` sulla pipeline risponde `200` `{"status": "ok"}`, sia
+- [x] AC-4 → passi 4, 5: `GET /api/status` sulla pipeline risponde `200` `{"status": "ok"}`, sia
       nello unit test sia sul container avviato da solo.
 - [ ] AC-5 → passi 8, 9: `POST /compile` con `{"tex": "qualunque testo"}` risponde `200`, tipo
       `application/pdf`, con gli stessi byte di `compiler/fixtures/document.pdf`.
@@ -551,10 +551,10 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
       `main` compaiono con i loro nomi attuali. Ogni azione git per questa prova (commit di prova,
       push, revert) solo su istruzione esplicita dell'utente. (manuale: non spuntare, riportare
       come in attesa)
-- [ ] AC-17 → passo 1: l'utente ha confermato che chi lavora alla logica della pipeline è stato
+- [x] AC-17 → passo 1: l'utente ha confermato che chi lavora alla logica della pipeline è stato
       avvisato prima della creazione di `pipeline/`. (manuale: non spuntare, riportare come in
       attesa)
-- [ ] AC-18 → passi 2, 7: nessun riferimento al workspace uv resta nelle istruzioni e nella CI.
+- [x] AC-18 → passi 2, 7: nessun riferimento al workspace uv resta nelle istruzioni e nella CI.
       - **Ricerca:** `grep -rnwE 'workspace|all-packages|members|testpaths' AGENTS.md README.md .github/`
         e `grep -rn 'uv sync --package' AGENTS.md README.md .github/` non trovano niente, e nella
         radice non esistono `pyproject.toml`, `uv.lock` né `.python-version`.
@@ -580,19 +580,19 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
   `docker run --rm -p 127.0.0.1:8000:8000 latex-chat-pipeline` e
   `curl -i http://127.0.0.1:8000/api/status`
 
-- [ ] **1.1 Sostituire il workspace uv con il progetto `pipeline`** — passi 1–4, 6
+- [x] **1.1 Sostituire il workspace uv con il progetto `pipeline`** — passi 1–4, 6
   - *Done when* l'utente ha confermato l'avviso del passo 1 prima di creare `pipeline/`; nella
     radice non ci sono `pyproject.toml`, `uv.lock` né `.python-version`; da `pipeline/` passano
     `uv run pytest` (coverage almeno 90%), `uv run ruff check .`, `uv run ruff format --check .` e
     `uv run ty check`; lo SHA-256 di `pipeline/fixtures/document.tex` è quello del passo 4
   - *Satisfies* AC-1, AC-4, AC-15, AC-16, AC-17
   - *Commit* `feat(pipeline): replace uv workspace with standalone pipeline project`
-- [ ] **1.2 Scrivere l'immagine della pipeline** — passo 5
+- [x] **1.2 Scrivere l'immagine della pipeline** — passo 5
   - *Done when* la prova del passo 5 riesce: `curl` risponde `200` `{"status":"ok"}` e
     `ls -R /app` nell'immagine non mostra `tests`
   - *Satisfies* AC-3, AC-4
   - *Commit* `feat(pipeline): add docker image`
-- [ ] **1.3 Aggiornare `AGENTS.md` per le componenti Python autonome** — passo 7
+- [x] **1.3 Aggiornare `AGENTS.md` per le componenti Python autonome** — passo 7
   - *Done when* i due `grep` del passo 7 non trovano niente
   - *Satisfies* AC-18
   - *Commit* `docs(repo): document standalone python components`
