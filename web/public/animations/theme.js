@@ -1,4 +1,4 @@
-// Decorative code, copied from docs/scheletro_chat.html: no unit tests, no type check (see docs/web.md).
+// Decorative code: no unit tests, no type check (rules in AGENTS.md, "Animazioni").
 // Colors and font shared by the animations. The page colors are also in src/App.css.
 // biome-ignore lint/correctness/noUnusedVariables: global, used by the scripts loaded after this one
 const THEME = {

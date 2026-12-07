@@ -7,6 +7,6 @@
 - [ ] Unit test eseguiti, esito:
 - [ ] End-to-end eseguiti, esito (oppure «la modifica non tocca i punti che coprono»):
 
-## Ticket
+## Task
 
-<!-- File del ticket, per esempio docs/tickets/web/2.3-chat-messages.md, oppure «nessuno». -->
+<!-- Milestone e task del PLAN.md, per esempio m01, task 2. -->

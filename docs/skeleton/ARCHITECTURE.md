@@ -114,11 +114,11 @@ JavaScript semplice.
 - `loader.js`: animazione di caricamento, caricata da `web/index.html`. Copre la pagina all'apertura
   e poi si rimuove.
 - `mascot.html` e `mascot.js`: il robottino animato, una pagina a sé che `App.tsx` mostra in un
-  `iframe`.
+  `iframe`. Non riceve nulla dalla chat.
 
 ### Stato oggi
 
-La pagina segue il mockup `docs-legacy/scheletro_chat.html`:
+La pagina segue il mockup `docs/skeleton/chat-mockup.html`:
 
 - area della mascotte e area chat con barra del titolo e storico vuoto; sotto gli 800 px di
   larghezza le due aree stanno una sopra l'altra;

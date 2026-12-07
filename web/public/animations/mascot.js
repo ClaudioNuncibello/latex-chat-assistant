@@ -1,4 +1,4 @@
-// Decorative code, copied from docs/scheletro_chat.html: no unit tests, no type check (see docs/web.md).
+// Decorative code: no unit tests, no type check (rules in AGENTS.md, "Animazioni").
 // Robot drawn with characters, looping like a GIF. Loaded by mascot.html, needs theme.js first.
 (() => {
   const pane = document.getElementById("mascot");

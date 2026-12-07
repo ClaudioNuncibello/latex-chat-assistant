@@ -4,7 +4,10 @@ Le milestone in ordine di costruzione. Ognuna consegna un comportamento osservab
 Refine (`REQUIREMENTS.md`) e dal Plan (`PLAN.md`) prima di essere realizzata. I criteri «Finito
 quando» e le domande qui sotto sono materiale per il Refine, che li verifica e li completa.
 
-Le milestone della pagina seguono il mockup `docs-legacy/scheletro_chat.html`.
+Dopo m04, ogni milestone che cambia la pagina aggiunge i suoi end-to-end, con il sistema avviato dal
+compose; dopo m05, con l'LLM finto acceso.
+
+Le milestone della pagina seguono il mockup `docs/skeleton/chat-mockup.html`.
 
 | # | Milestone | Dipende da | Ambito | Stato |
 |---|---|---|---|---|
@@ -15,14 +18,16 @@ Le milestone della pagina seguono il mockup `docs-legacy/scheletro_chat.html`.
 | — | Prova di `ollama` | — | fuori da `main` | da fare |
 | m05 | Conversione con LLM finto | m01 e la prova di `ollama`; l'ultimo task m04 | `pipeline`, `web` | da fare |
 | m06 | Modello vero | m05 | `pipeline`, compose, `web` | da fare |
-| m07 | Compilatore vero e isolato | m01; il job che fallisce m03 | `compiler`, `pipeline` | da fare |
+| m07 | Compilatore vero e isolato | m01; m03 per la parte sul job che fallisce | `compiler`, `pipeline` | da fare |
 | m08 | Stato del job | m05; le cause di fallimento m06 e m07 | `pipeline`, `web` | da fare |
 | m09 | Annulla e rigenera | m08 | `pipeline`, `web` | da fare |
 | m10 | Documento nella pagina | m03 | `web` | da fare |
 | m11 | Immagini su ghcr.io | m01 | CI | da fare |
 
 **Lavoro in parallelo.** Una milestone si assegna a una persona, con tutte le sue parti, pagina
-compresa. Si può iniziare una milestone quando quelle da cui dipende sono su `main`; due persone
+compresa. Si può iniziare una milestone quando quelle da cui dipende sono su `main`. La prova di
+`ollama` non entra in `main`: basta che sia conclusa, con le risposte scritte in `IDEA.md`. Una
+dipendenza scritta per un solo task, come l'ultimo task di m05, blocca solo quel task. Due persone
 lavorano quindi in parallelo su milestone che non dipendono l'una dall'altra. Quando una milestone
 entra in `main`, chi ne ha un'altra aperta porta `main` nel suo branch prima di continuare.
 
@@ -30,9 +35,8 @@ Da m01 a m04 si costruisce lo **skeleton**: tutti i container collegati, con pip
 che non fanno ancora il lavoro vero. Traguardo: si scrive in chat, arriva il PDF allegato, si apre e
 si scaricano PDF e `.tex`.
 
-Dopo m01, la prova di `ollama`, m05 e m06 formano un percorso a sé, che procede in parallelo a m02,
-m03 e m04: tocca la logica della pipeline e `ollama`, non la pagina della chat. Solo l'ultimo task
-di m05 si collega al lavoro dello skeleton.
+Dopo m01, la prova di `ollama` e m05, tranne il suo ultimo task, procedono in parallelo a m02, m03 e
+m04, sulla logica della pipeline. L'ultimo task di m05 aspetta m03 e m04; m06 viene dopo m05.
 
 ## m01 Container collegati
 
@@ -46,7 +50,8 @@ pipeline attraverso `web`.
   nell'immagine del compilatore non c'è TeX Live). Se cambia uno dei due, si rigenera l'altro.
 - **Compose** con i tre container; `ollama` non c'è ancora. Solo `web` pubblica una porta, su
   `127.0.0.1:8080`. `compiler` sta già nella rete interna senza internet.
-- **Inoltro di `/api/*`** da `web` alla pipeline, adatto anche agli eventi SSE.
+- **Inoltro di `/api/*`** da `web` alla pipeline, con il buffering spento, perché gli eventi SSE
+  arrivino subito.
 
 ```latex
 \documentclass[11pt,a4paper]{article}
@@ -87,6 +92,9 @@ Questo documento è fisso: il sistema non converte ancora il testo scritto in ch
 
 - Prima di creare `pipeline/`, avvisare chi lavora alla logica della pipeline, per non creare gli
   stessi file.
+- FastAPI, Uvicorn e httpx sono dipendenze già approvate.
+- nginx si ferma se non trova il nome della pipeline: `web` da sola si prova con il `docker run` di
+  `AGENTS.md`.
 
 ## m02 Chat nella pagina
 
@@ -145,7 +153,8 @@ Gli end-to-end con Playwright girano su ogni PR, come chiede il corso.
   `.tex`, con il sistema avviato dal compose.
 - Una GitHub Action avvia i container con il compose ed esegue gli end-to-end. Da qui gli
   end-to-end non si lanciano più solo a mano.
-- Dipendenza `@playwright/test`, da approvare prima di aggiungerla.
+- Test scritti in TypeScript, con la dipendenza `@playwright/test`, da approvare prima di
+  aggiungerla.
 
 **Finito quando:**
 
@@ -233,6 +242,7 @@ con il modello scelto.
 | L5 | Dove gira il server della demo, con quale hardware? | su Mac Docker non vede la GPU: il modello in container gira solo su CPU, più lento. Su Windows con GPU NVIDIA (WSL2) e su Linux con NVIDIA Container Toolkit sì | decisione del team; tempi misurati nella prova |
 | L8 | Dove si tiene la chiave API? | mai nell'immagine, nel repo o nei log | variabile d'ambiente o secret di Docker |
 | L9 | Il modello (circa 2 GB) si scarica al primo avvio: chi lo scarica e dove? | primo avvio lento; nella CI non serve, perché usa l'LLM finto | volume del container `ollama` e comando documentato |
+| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando il job si ferma? | senza un evento la pagina resta in attesa per sempre | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
 
 **Note:** le ipotesi L4 (modello che basta per la demo, modello OpenAI da offrire) e L6 (il prompt
 `v2` con un modello OpenAI) di `IDEA.md` si possono misurare quando c'è il client API.
@@ -257,6 +267,7 @@ falliscono.
 | # | Domanda | Come si chiude |
 |---|---|---|
 | A3 | Motore: `pdflatex` (come Overleaf) o `tectonic`? | prova nel container |
+| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando la compilazione fallisce? Senza un evento resta in attesa per sempre. | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
 
 ## m08 Stato del job
 
