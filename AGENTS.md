@@ -91,7 +91,7 @@ Un task del `PLAN.md` = un branch = una PR.
 4. **Pubblicazione:** commit, `git push`, poi ci si ferma. La PR la scrive e la apre l'utente su
    GitHub; l'agente usa `gh pr create` solo se l'utente lo chiede.
 5. **Merge:** lo fa il collega dopo la revisione, in squash (sul branch della milestone resta un
-   commit per task). Il branch resta come storico.
+   commit per task). Il branch si può eliminare quando la milestone è entrata in `main`.
 
 ### Branch, commit e PR
 
@@ -100,6 +100,9 @@ Un task del `PLAN.md` = un branch = una PR.
 | milestone `mNN-slug` | `main`, al Refine | `main`, con PR approvata dal collega e unita con «merge commit» |
 | task `mNN-tK-slug` | branch della milestone | branch della milestone, con PR revisionata e unita in squash |
 | correzione `fix-slug` | `main`, per un errore già su `main` | `main` con PR; poi `main` si porta nel branch della milestone aperta |
+
+Un branch si può eliminare quando il suo lavoro è in `main`: milestone e correzioni appena unite,
+i task quando è entrata la loro milestone.
 
 `main` è protetto: ci si arriva solo con una PR approvata e con i controlli verdi. Le GitHub Action
 in `.github/workflows/` girano su ogni PR; se una fallisce, il merge è impedito.
