@@ -1,4 +1,4 @@
-// Decorative code, copied from docs/scheletro_chat.html: no unit tests, no type check (see docs/web.md).
+// Decorative code: no unit tests, no type check (rules in AGENTS.md, "Animazioni").
 // Full-screen start animation: it covers the page and removes itself. Needs theme.js first.
 (() => {
   /* ---------- SETTINGS: change them here ---------- */

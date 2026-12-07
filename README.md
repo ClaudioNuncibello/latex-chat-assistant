@@ -18,5 +18,6 @@ Il progetto è in sviluppo.
 
 ## Documentazione
 
-- [Architettura generale](docs/architettura-generale.md): requisiti, componenti e decisioni.
+- [Architettura](docs/skeleton/ARCHITECTURE.md): componenti, come parlano tra loro, cosa esiste oggi.
+- [Roadmap](docs/skeleton/ROADMAP.md): le milestone in ordine di costruzione.
 - [AGENTS.md](AGENTS.md): come si lavora, e la mappa degli altri documenti.

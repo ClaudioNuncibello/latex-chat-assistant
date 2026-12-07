@@ -4,29 +4,51 @@ Pagina web in forma di chat che converte italiano naturale (formule dettate a pa
 PDF LaTeX, con anteprima e download del PDF e del sorgente. Componenti, ognuna in un container
 Docker: `web` → `pipeline` → `compiler`. La pipeline chiama il modello linguistico (LLM).
 
-## Documenti
+## Comandi
 
-| Documento | Quando leggerlo |
-|---|---|
-| `docs/handoff.md` | se esiste, per primo: dice dove si era rimasti |
-| `docs/architettura-generale.md` | per requisiti, componenti e decisioni già prese |
-| `docs/web.md`, `pipeline.md`, `llm.md`, `compiler.md` | prima di lavorare su quella parte; se il file manca, vale l'architettura |
-| `docs/new-component.md` | prima di iniziare una componente nuova |
-| `docs/testing.md` | prima di scrivere codice o test, e prima di pubblicare un branch |
-| `docs/python.md` | prima di toccare codice o dipendenze Python |
-| `docs/<componente>-piano.md` | per sapere quale task viene dopo |
-| `docs/agents/issue-tracker.md` | per leggere o creare un ticket |
-| `CONTEXT.md` | per usare i termini del prodotto nel loro significato |
+Python, dalla radice:
 
-Ogni componente ha la sua cartella, con dentro codice, configurazione e test. In radice stanno
-`scripts/` (strumenti del repo), `tests/` (test che non appartengono a una componente) e `docs/`.
+```
+uv sync                      # installa il workspace
+uv run pytest                # unit test con coverage; fallisce finché non c'è il primo test Python
+uv run ruff check .          # lint
+uv run ruff format .         # formattazione (--check per solo verificare)
+uv run ty check              # controllo dei tipi
+```
 
-## Lingua
+`web`, dalla cartella `web/` (serve Node 24):
 
-Prosa, documentazione e ticket in italiano. Identificatori, nomi di file, commenti nel codice,
-branch, commit e titoli di PR in inglese.
+```
+npm ci                       # installa i pacchetti dal lockfile
+npm run check                # lint e formattazione con Biome, senza modificare i file
+npm run fix                  # applica formattazione e correzioni sicure di Biome
+npm run test                 # unit test con Vitest e coverage
+npm run typecheck            # controllo dei tipi
+npm run build                # build dei file statici
+npm run dev                  # server di sviluppo di Vite (non verificato)
+```
 
-## Spiegare il lavoro
+Container di `web`, dalla radice (non verificati):
+
+```
+docker build -t latex-chat-web web
+docker run --rm --name latex-chat-web -p 127.0.0.1:8080:8080 latex-chat-web    # http://127.0.0.1:8080
+```
+
+Un comando nuovo si aggiunge qui.
+
+## Regole
+
+Il progetto segue i criteri del corso (`UNICT-Quality-Development/qd-starter-pack`): Conventional
+Commits, ogni modifica a `main` con una PR revisionata, CI con linter, type checker, formatter e
+test, coverage almeno al 90%. Le regole valgono per chiunque lavori nella repo.
+
+### Lingua
+
+Prosa, documentazione e README in italiano. Identificatori, nomi di file, commenti nel codice,
+branch, commit (merge delle milestone compreso) e titoli di PR in inglese.
+
+### Spiegare il lavoro
 
 Chi segue il lavoro deve capire tutto quello che si fa, mentre si fa. Si spiega in chat, in italiano
 semplice, definendo ogni termine tecnico la prima volta che compare.
@@ -36,39 +58,112 @@ semplice, definendo ogni termine tecnico la prima volta che compare.
   comandi.
 - **A task finito:** cosa è cambiato file per file, come provarlo, con quale esito è stato provato,
   cosa resta da fare.
-- **A fase di un piano finita:** cosa funziona adesso, come si collegano le parti, quale fase viene
+- **A milestone finita:** cosa funziona adesso, come si collegano le parti, quale milestone viene
   dopo.
 
-## Il percorso di un task
+### Il percorso di una milestone
 
-Un task è la cosa più piccola che si descrive in una riga. Un ticket = un task = un branch = una PR.
-Funzionalità, correzioni e refactoring hanno un ticket; le piccole modifiche a documentazione o
-configurazione possono non averlo.
+Ogni milestone di `docs/skeleton/ROADMAP.md` passa da queste fasi; i suoi documenti stanno in
+`docs/milestones/NN-slug/`. Ogni fase finisce con il suo documento e si ferma per l'approvazione.
 
-1. **Ticket:** leggerlo in `docs/tickets/`, o crearlo se manca (`docs/agents/issue-tracker.md`).
-2. **Branch:** nuovo, da `main` aggiornato.
-3. **Codice e test:** nello stesso task (`docs/testing.md`). Una dipendenza nuova si chiede
-   all'utente prima di aggiungerla.
-4. **Controlli:** lanciare in locale quelli delle parti toccate (`docs/testing.md`) finché passano,
-   e spuntare il task nella lista di check.
-5. **Pubblicazione:** commit, `git push`, poi ci si ferma. La PR la scrive e la apre l'utente su
+1. **Refine** → `REQUIREMENTS.md`: comportamento osservabile, criteri di accettazione, fuori scope.
+2. **Plan** → `PLAN.md`: decisioni tecniche e lista dei task; ogni task sta in una sessione.
+3. **Act**, un task per sessione (sotto).
+4. **Consolidate** → `SELF-REVIEW.md` sul branch della milestone e messaggio di merge.
+5. **Learn** → milestone chiusa in `ROADMAP.md`; si aggiornano i documenti che il lavoro ha
+   smentito.
+
+Un `HANDOFF.md` nella cartella della fase dice dove si era rimasti: se c'è, si legge per primo.
+
+### Il percorso di un task
+
+Un task del `PLAN.md` = un branch = una PR.
+
+1. **Branch** `mNN-tK-slug`, dal branch della milestone, quando il task precedente è entrato.
+2. **Codice e test** nello stesso task. Una dipendenza nuova si chiede all'utente prima di
+   aggiungerla.
+3. **Controlli:** lanciare in locale quelli delle parti toccate finché passano; spuntare il task
+   nel `PLAN.md`; ogni deviazione dal piano va in `DECISIONS.md`.
+4. **Pubblicazione:** commit, `git push`, poi ci si ferma. La PR la scrive e la apre l'utente su
    GitHub; l'agente usa `gh pr create` solo se l'utente lo chiede.
-6. **Merge:** lo fa il collega dopo la revisione, in squash (su `main` resta un commit per PR). Il
-   branch resta come storico.
+5. **Merge:** lo fa il collega dopo la revisione, in squash (sul branch della milestone resta un
+   commit per task). Il branch resta come storico.
 
-`main` è protetto: ci si arriva solo con una PR approvata e con i controlli verdi.
+### Branch, commit e PR
+
+| Branch | Nasce da | Entra in |
+|---|---|---|
+| milestone `mNN-slug` | `main`, al Refine | `main`, con PR approvata dal collega e unita con «merge commit» |
+| task `mNN-tK-slug` | branch della milestone | branch della milestone, con PR revisionata e unita in squash |
+| correzione `fix-slug` | `main`, per un errore già su `main` | `main` con PR; poi `main` si porta nel branch della milestone aperta |
+
+`main` è protetto: ci si arriva solo con una PR approvata e con i controlli verdi. Le GitHub Action
+in `.github/workflows/` girano su ogni PR; se una fallisce, il merge è impedito.
+
+Titoli di PR e commit: `<tipo>(<componente>): <verbo all'imperativo> ...`, tutto minuscolo, per
+esempio `fix(pipeline): reject empty text`. Tipo = `feat`, `fix`, `refactor`, `test`, `docs`,
+`chore` (configurazione, dipendenze). Per il lavoro che non appartiene a una sola componente, e per
+il merge di una milestone, al posto di `<componente>` si scrive `repo`. Il corpo del merge di una
+milestone dice cosa è stato consegnato, come verificarlo e cosa resta aperto.
 
 La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, come è stato testato
-(unit, e2e eseguiti o no, con esito), quale file di ticket realizza.
+(unit, end-to-end eseguiti o no, con esito), quale task realizza.
 
-## Nomi
+### Test
 
-Tipo = `feat`, `fix`, `refactor`, `test`, `docs`, `chore` (configurazione, dipendenze).
-Tutto minuscolo, con i trattini.
+- Ogni file di codice e ogni script ha i suoi unit test, scritti nello stesso task. Coverage almeno
+  al 90%, altrimenti il controllo fallisce (Python: `fail_under` in `pyproject.toml`; `web`: soglie
+  in `web/vite.config.ts`).
+- I test stanno in `<componente>/tests/unit/`, un file `test_<file>` per ogni file testato (in
+  `web`: `web/src/<file>.tsx` → `web/tests/unit/test_<file>.tsx`).
+- Componenti Python: con il primo test, `<componente>/tests/unit` si aggiunge a `testpaths` nel
+  `pyproject.toml` della radice, altrimenti pytest non lo esegue.
+- Nessun test dipende da un modello vero: la pipeline si prova con l'LLM finto.
+- Le immagini Docker finali non contengono i test.
+- Gli end-to-end, finché non girano nella CI, si lanciano a mano quando una modifica tocca i punti
+  che coprono; l'esito si riporta nella PR.
 
-| Cosa | Forma | Esempio |
-|---|---|---|
-| Branch | `<tipo>/<componente>-<descrizione-breve>` | `feat/web-model-selector` |
-| Titolo PR e commit | `<tipo>(<componente>): <verbo all'imperativo> ...` | `fix(pipeline): reject empty text` |
+### Dipendenze
 
-Per il lavoro che non appartiene a una componente, al posto di `<componente>` si scrive `repo`.
+- Python: solo uv, con `pyproject.toml` e `uv.lock`, senza `requirements.txt`. Il `uv.lock` è uno
+  solo, nella radice, e si modifica solo con uv. Il gruppo `dev` sta nel `pyproject.toml` della
+  radice. Una componente nuova si aggiunge a `members`; la sua immagine installa solo lei, con
+  `uv sync --package <componente>`.
+- `web`: un pacchetto si aggiunge da `web/` con `npm install <pacchetto>`; `package-lock.json` si
+  modifica solo con npm; l'immagine installa con `npm ci`.
+
+### Animazioni
+
+`web/public/animations/` tiene il codice solo decorativo, separato dal codice React. Non ha unit
+test, coverage né controllo dei tipi; Biome vale anche lì. La logica dell'applicazione sta fuori da
+quella cartella.
+
+- Il JavaScript va nei file `.js`, non dentro l'HTML, così Biome lo controlla.
+- I colori di `theme.js` ripetono quelli di `web/src/App.css`, e lo sfondo è ripetuto anche in
+  `mascot.html`: si cambiano insieme.
+- La CI non si accorge se un'animazione si rompe. A ogni modifica si controlla nel browser che il
+  loader compaia e sparisca, che la mascotte si muova e che in console non ci siano errori. Con il
+  movimento attivo il loader dura circa 5 secondi; con «Riduci movimento» acceso nel sistema si vede
+  solo il nome fermo per meno di un secondo e la mascotte sta ferma. `?p=0.5` nell'indirizzo blocca
+  l'animazione al 50% (solo con il movimento attivo).
+
+### Una componente nuova
+
+- La cartella `<componente>/` con le dipendenze, un primo file con il suo test, `Dockerfile` e
+  `.dockerignore`. Python: `members` e `testpaths` nel `pyproject.toml` della radice.
+- Un linguaggio senza workflow: un workflow nuovo, che parte su ogni PR senza filtro `paths` (un
+  controllo obbligatorio saltato resta in attesa e blocca il merge); chi amministra la repo lo
+  rende obbligatorio su `main`.
+- I suoi comandi si aggiungono a «Comandi».
+- Finita quando i test passano in locale, il container si costruisce e si avvia, e un test che
+  fallisce rende rossa la PR.
+
+## Documenti
+
+| Documento | Quando leggerlo |
+|---|---|
+| `docs/ideation/IDEA.md` | per il problema, la visione e le ipotesi ancora da verificare |
+| `docs/skeleton/ARCHITECTURE.md` | prima di toccare una componente o il modo in cui parlano tra loro |
+| `docs/skeleton/ROADMAP.md` | per sapere quale milestone viene dopo, da cosa dipende e le sue domande aperte |
+| `GLOSSARY.md` | per usare i termini del progetto nel loro significato |
+| `docs/adr/` | prima di rimettere in discussione una scelta già presa |
