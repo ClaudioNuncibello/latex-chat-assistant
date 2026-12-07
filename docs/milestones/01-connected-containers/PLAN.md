@@ -505,7 +505,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
 
 ## Criteri di accettazione
 
-- [ ] AC-1 → passo 4: `pipeline/fixtures/document.tex` coincide carattere per carattere con il
+- [x] AC-1 → passo 4: `pipeline/fixtures/document.tex` coincide carattere per carattere con il
       testo del passo 4. `shasum -a 256 pipeline/fixtures/document.tex` dà
       `75dc16e22ed41fefa252c788207cd2d62c1eeb7c7f4ab3e7ac77d80d5ba58ad3`.
 - [ ] AC-2 → passo 8: `compiler/fixtures/document.pdf` si apre e mostra il titolo «Documento di
@@ -580,7 +580,7 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
   `docker run --rm -p 127.0.0.1:8000:8000 latex-chat-pipeline` e
   `curl -i http://127.0.0.1:8000/api/status`
 
-- [ ] **1.1 Sostituire il workspace uv con il progetto `pipeline`** — passi 1–4, 6
+- [x] **1.1 Sostituire il workspace uv con il progetto `pipeline`** — passi 1–4, 6
   - *Done when* l'utente ha confermato l'avviso del passo 1 prima di creare `pipeline/`; nella
     radice non ci sono `pyproject.toml`, `uv.lock` né `.python-version`; da `pipeline/` passano
     `uv run pytest` (coverage almeno 90%), `uv run ruff check .`, `uv run ruff format --check .` e
