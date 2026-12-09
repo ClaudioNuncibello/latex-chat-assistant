@@ -508,18 +508,18 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
 - [x] AC-1 → passo 4: `pipeline/fixtures/document.tex` coincide carattere per carattere con il
       testo del passo 4. `shasum -a 256 pipeline/fixtures/document.tex` dà
       `75dc16e22ed41fefa252c788207cd2d62c1eeb7c7f4ab3e7ac77d80d5ba58ad3`.
-- [ ] AC-2 → passo 8: `compiler/fixtures/document.pdf` si apre e mostra il titolo «Documento di
+- [x] AC-2 → passo 8: `compiler/fixtures/document.pdf` si apre e mostra il titolo «Documento di
       prova», la frase «Questo documento è fisso: il sistema non converte ancora il testo scritto
       in chat.» e la formula ∫₀^∞ e^(−x²) dx = √π / 2. Il suo SHA-256 è
       `9a0dfae5edc541e14063226d5805571f9c95ad2d8f4be1de04d0be2bfff8452c`, e `docs/prova.pdf` non
       esiste più.
-- [ ] AC-3 → passi 5, 9: le immagini `latex-chat-pipeline` e `latex-chat-compiler` si costruiscono,
+- [x] AC-3 → passi 5, 9: le immagini `latex-chat-pipeline` e `latex-chat-compiler` si costruiscono,
       i container si avviano, e `ls -R /app` nelle due immagini non mostra `tests`.
 - [x] AC-4 → passi 4, 5: `GET /api/status` sulla pipeline risponde `200` `{"status": "ok"}`, sia
       nello unit test sia sul container avviato da solo.
-- [ ] AC-5 → passi 8, 9: `POST /compile` con `{"tex": "qualunque testo"}` risponde `200`, tipo
+- [x] AC-5 → passi 8, 9: `POST /compile` con `{"tex": "qualunque testo"}` risponde `200`, tipo
       `application/pdf`, con gli stessi byte di `compiler/fixtures/document.pdf`.
-- [ ] AC-6 → passo 8: `POST /compile` con corpo vuoto, corpo non JSON, senza `tex` o con `tex` non
+- [x] AC-6 → passo 8: `POST /compile` con corpo vuoto, corpo non JSON, senza `tex` o con `tex` non
       testuale risponde `400`, senza PDF.
 - [ ] AC-7 → passo 12: `docker compose up --build`, scritto in `AGENTS.md` sezione «Comandi», avvia
       i tre container; `ollama` non c'è. (manuale: non spuntare, riportare come in attesa)
@@ -544,7 +544,7 @@ radice avvia i tre container su due reti. I file toccati sono: radice (`pyprojec
 - [ ] AC-14 → passo 11: `web` avviata da sola con il `docker run` di `AGENTS.md` mostra la pagina
       su `http://127.0.0.1:8080`, e `/api/status` risponde `502` entro circa 5 secondi. (manuale:
       non spuntare, riportare come in attesa)
-- [ ] AC-15 → passi 4, 8: in `pipeline/` e in `compiler/`, `uv run pytest`, `uv run ruff check .`,
+- [x] AC-15 → passi 4, 8: in `pipeline/` e in `compiler/`, `uv run pytest`, `uv run ruff check .`,
       `uv run ruff format --check .` e `uv run ty check` passano, con coverage almeno al 90%.
 - [ ] AC-16 → passi 6, 10: in una PR, un unit test di `pipeline` o di `compiler` reso volutamente
       fallito rende rosso `unit-tests (ubuntu-latest)`, e i controlli richiesti dal ruleset di
@@ -602,19 +602,19 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
 - *Branch* `m01-t2-compiler`
 - *Depends on* Group 1
 
-- [ ] **2.1 Creare il progetto `compiler` con il PDF fisso e `POST /compile`** — passo 8
+- [x] **2.1 Creare il progetto `compiler` con il PDF fisso e `POST /compile`** — passo 8
   - *Done when* da `compiler/` passano `uv run pytest` (coverage almeno 90%),
     `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check`;
     `docs/prova.pdf` non esiste più e lo SHA-256 di `compiler/fixtures/document.pdf` è quello del
     passo 8
   - *Satisfies* AC-2, AC-5, AC-6, AC-15
   - *Commit* `feat(compiler): return fixed pdf from compile endpoint`
-- [ ] **2.2 Scrivere l'immagine del compilatore** — passo 9
+- [x] **2.2 Scrivere l'immagine del compilatore** — passo 9
   - *Done when* la prova del passo 9 riesce: il PDF scaricato ha gli stessi byte di
     `compiler/fixtures/document.pdf` e `ls -R /app` nell'immagine non mostra `tests`
   - *Satisfies* AC-3, AC-5
   - *Commit* `feat(compiler): add docker image`
-- [ ] **2.3 Aggiungere il compilatore alla CI e ad `AGENTS.md`** — passo 10
+- [x] **2.3 Aggiungere il compilatore alla CI e ad `AGENTS.md`** — passo 10
   - *Done when* `test.yml` e `lint.yml` hanno i passi di `compiler` dentro i job esistenti, con i
     nomi dei job invariati, e `AGENTS.md` ha i comandi `docker` del compilatore
   - *Satisfies* AC-16
