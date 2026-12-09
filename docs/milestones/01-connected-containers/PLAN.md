@@ -625,12 +625,12 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
 - *Branch* `m01-t3-compose`
 - *Depends on* Group 1, Group 2
 
-- [ ] **3.1 Far inoltrare `/api/` da nginx alla pipeline** — passo 11
+- [x] **3.1 Far inoltrare `/api/` da nginx alla pipeline** — passo 11
   - *Done when* la prova del passo 11 riesce: `web` avviata da sola mostra la pagina e
     `/api/status` risponde `502` entro circa 5 secondi
   - *Satisfies* AC-14
   - *Commit* `feat(web): proxy api requests to pipeline`
-- [ ] **3.2 Scrivere il compose e i suoi comandi** — passo 12
+- [x] **3.2 Scrivere il compose e i suoi comandi** — passo 12
   - *Done when* con `docker compose up --build` le verifiche manuali di AC-7…AC-13 riescono
   - *Satisfies* AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13
   - *Commit* `feat(repo): add compose file for the three containers`
