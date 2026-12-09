@@ -625,7 +625,7 @@ una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo p
 - *Branch* `m01-t3-compose`
 - *Depends on* Group 1, Group 2
 
-- [ ] **3.1 Far inoltrare `/api/` da nginx alla pipeline** — passo 11
+- [x] **3.1 Far inoltrare `/api/` da nginx alla pipeline** — passo 11
   - *Done when* la prova del passo 11 riesce: `web` avviata da sola mostra la pagina e
     `/api/status` risponde `502` entro circa 5 secondi
   - *Satisfies* AC-14
