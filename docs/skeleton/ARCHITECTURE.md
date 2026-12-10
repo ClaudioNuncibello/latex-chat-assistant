@@ -2,8 +2,8 @@
 
 Tre componenti nostre, ognuna in un container Docker: `web` serve la pagina chat, `pipeline`
 converte il testo in `.tex` con un modello linguistico (LLM), `compiler` compila il `.tex` in PDF in
-un ambiente isolato. Oggi esiste solo `web`, con la pagina statica; `pipeline`, `compiler` e il
-compose sono progettati ma non ancora scritti.
+un ambiente isolato. Oggi il compose avvia `web`, `pipeline` e `compiler`, ma pipeline e
+compilatore non fanno ancora lavoro vero.
 
 ## Componenti
 
@@ -16,19 +16,23 @@ compose sono progettati ma non ancora scritti.
 
 | Componente | Cosa fa | Cosa non fa | Oggi |
 |---|---|---|---|
-| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | pagina statica, senza chiamate di rete |
-| `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | non esiste |
-| `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | non esiste |
+| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | pagina statica, che non chiama ancora la pipeline; inoltra `/api/*` alla pipeline |
+| `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | risponde solo a `GET /api/status`, con `{"status": "ok"}` |
+| `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | `POST /compile` restituisce sempre il PDF fisso; `400` per una richiesta malformata |
 | `ollama` | server del modello locale, immagine ufficiale `ollama/ollama`, modelli in un volume | nessun codice nostro | non esiste |
 
 Il client verso l'LLM non è una componente: è un modulo della pipeline. `ollama` è un container di
 terzi.
 
-Un file compose in radice avvia l'insieme. Reti Docker:
+Un file compose in radice, `compose.yaml`, avvia l'insieme. Reti Docker:
 
-- `web` raggiunge solo la pipeline;
+- `web` raggiunge solo la pipeline, sulla rete `frontend`;
 - la pipeline raggiunge `compiler`, `ollama` e, solo per il backend API, internet in uscita;
-- `compiler` sta in una rete interna senza accesso a internet.
+- `compiler` sta nella rete `backend`, interna e senza accesso a internet, condivisa con la
+  pipeline.
+
+Nel compose `web` parte solo quando la pipeline risponde a `GET /api/status`, controllato
+dall'healthcheck della pipeline.
 
 Solo `web` pubblica una porta, e solo su `127.0.0.1`: il sistema è per uso locale, un utente alla
 volta, senza login.
@@ -53,7 +57,8 @@ HTTP. Lo stato del job arriva alla pagina con **SSE** (Server-Sent Events: il se
 aggiornamenti sulla stessa connessione HTTP), senza WebSocket né polling. Un job alla volta.
 
 nginx, dentro `web`, inoltra `/api/*` alla pipeline: il browser parla con un solo indirizzo e la
-pipeline resta sulla rete Docker. L'inoltro non c'è ancora in `web/nginx.conf`.
+pipeline resta sulla rete Docker. nginx cerca il nome `pipeline` a ogni richiesta, con il DNS di
+Docker, così `web` si avvia anche da sola; senza la pipeline, `/api/*` risponde `502`.
 
 La pipeline ascolta sulla porta 8000, raggiungibile solo dalla rete Docker.
 
@@ -75,7 +80,7 @@ PDF oppure l'errore.
 
 | Richiesta | Corpo | Risposta |
 |---|---|---|
-| `POST /compile` | `{"tex": "..."}` | `200` `application/pdf`; `422` con l'errore del compilatore, riservato a quando si compilerà davvero |
+| `POST /compile` | `{"tex": "..."}` | `200` `application/pdf`; `400` per una richiesta malformata; `422` con l'errore del compilatore, riservato a quando si compilerà davvero |
 
 Porta 8000, raggiungibile solo dalla rete Docker. La pipeline legge l'indirizzo dalla variabile
 d'ambiente `COMPILER_URL`, predefinito `http://compiler:8000`.
@@ -133,6 +138,8 @@ Python, con FastAPI eseguita da Uvicorn; httpx per chiamare il compilatore e per
 ```
 pipeline/
   pyproject.toml
+  uv.lock
+  .python-version
   Dockerfile
   .dockerignore
   fixtures/
@@ -180,6 +187,8 @@ Python, con FastAPI eseguita da Uvicorn. TeX Live non c'è ancora.
 ```
 compiler/
   pyproject.toml
+  uv.lock
+  .python-version
   Dockerfile
   .dockerignore
   fixtures/
@@ -207,30 +216,31 @@ Ogni componente ha la sua cartella, con dentro codice, configurazione, `Dockerfi
 radice:
 
 - `docs/`: la documentazione;
-- `scripts/`: strumenti del repo, oggi vuota;
-- `tests/`: test che non appartengono a una componente, oggi vuota. `tests/unit/scripts/` per i
-  test degli script, `tests/e2e/system/` per i percorsi che attraversano più componenti.
+- `scripts/`: strumenti del repo, oggi non esiste;
+- `tests/`: test che non appartengono a una componente, oggi non esiste. `tests/unit/scripts/` per
+  i test degli script, `tests/e2e/system/` per i percorsi che attraversano più componenti.
 
 ### Python
 
-Le componenti Python formano un **workspace uv** (più progetti che condividono un solo file di
-versioni bloccate):
+Ogni componente Python è un progetto uv autonomo, come `web` lo è per npm:
 
-- un `pyproject.toml` nella radice, più uno per ogni componente con le sue dipendenze; la radice
-  elenca le componenti in `members`, oggi vuoto;
-- un solo `uv.lock`, nella radice;
-- il gruppo `dev` (pytest, pytest-cov, ruff, ty) sta nel `pyproject.toml` della radice, comune a
-  script e componenti;
-- ogni immagine Docker installa solo la sua componente, con `uv sync --package <componente>`.
+- nella sua cartella ha `pyproject.toml`, con le sue dipendenze e il gruppo `dev` (pytest,
+  pytest-cov, ruff, ty, httpx per i test dell'API), `uv.lock` e `.python-version`;
+- la sua immagine Docker installa con `uv sync --locked --no-dev`, usando solo la sua cartella;
+- nella radice non c'è un `pyproject.toml`. C'è `ruff.toml`, l'unica configurazione di ruff, con
+  `src` che elenca le cartelle delle componenti Python.
 
-Oggi la repo non contiene codice Python.
+Senza un progetto nella radice, uno script Python avrà bisogno di un suo progetto uv; come farlo si
+decide quando arriva il primo script.
 
 ### Test
 
 - Ogni componente tiene i suoi test in `<componente>/tests/unit/`, un file `test_<file>` per ogni
   file testato, ed eventualmente in `<componente>/tests/e2e/`.
-- pytest esegue solo le cartelle elencate in `testpaths`, nel `pyproject.toml` della radice.
-- La coverage Python misura tutti i file `.py` del repo tranne quelli nelle cartelle `tests`.
+- Nel `pyproject.toml` di ogni componente Python, `testpaths` dice a pytest quali cartelle
+  eseguire, e `fail_under = 90` fissa la coverage minima.
+- La coverage Python si misura per componente, su tutti i suoi file `.py` tranne quelli nelle
+  cartelle `tests`.
 - Per `web`, Vitest soddisfa il criterio del corso sugli unit test.
 - Le immagini Docker finali non contengono i test.
 
@@ -240,8 +250,12 @@ Tre GitHub Action in `.github/workflows/` girano su ogni PR e su ogni push su `m
 
 | File | Cosa esegue |
 |---|---|
-| `test.yml` | pytest con coverage su Linux, Windows e macOS; salta i test finché la repo non ha file `.py` |
-| `lint.yml` | `ruff check`, `ruff format --check`, `ty check` |
+| `test.yml` | pytest con coverage per ogni componente Python, su Linux, Windows e macOS |
+| `lint.yml` | `ruff check`, `ruff format --check`, `ty check` per ogni componente Python |
 | `web.yml` | Biome, Vitest con coverage, controllo dei tipi |
 
 Per ora non eseguono gli end-to-end né la build Docker.
+
+Il ruleset di `main` richiede `unit-tests (ubuntu-latest)`, `unit-tests (windows-latest)`, `lint` e
+`web`. `unit-tests (macos-latest)` gira su ogni PR ma non blocca il merge: a volte resta in coda
+fino a 15 minuti, e il corso accetta i test su un solo sistema operativo.
