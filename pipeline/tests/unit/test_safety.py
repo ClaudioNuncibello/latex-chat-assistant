@@ -21,6 +21,8 @@ FORBIDDEN_COMMANDS = [
     r"\newcommand",
     r"\renewcommand",
     r"\catcode",
+    r"\csname",
+    r"\makeatletter",
 ]
 
 
@@ -38,6 +40,18 @@ def test_find_forbidden_reports_commands_once_in_order() -> None:
 
 def test_find_forbidden_matches_whole_command_names_and_skips_line_breaks() -> None:
     assert find_forbidden(r"\inputs \defx \written a \\def b") == []
+
+
+def test_find_forbidden_rejects_csname_input_escape() -> None:
+    assert find_forbidden(r"\csname input\endcsname{/etc/passwd}") == [r"\csname"]
+
+
+def test_find_forbidden_rejects_tex_character_translation() -> None:
+    assert find_forbidden("$^^5cinput{/etc/passwd}$") == ["^^"]
+
+
+def test_find_forbidden_rejects_makeatletter_input_escape() -> None:
+    assert find_forbidden(r"\makeatletter\@input{/etc/passwd}\makeatother") == [r"\makeatletter"]
 
 
 @pytest.mark.parametrize(

@@ -11,15 +11,11 @@ restituire il PDF fisso.
 
 ### Convenzioni
 
-- **Base verificata.** Codice del repository verificato al commit `53737de`; il worktree non è
-  pulito: `PLAN.md` era già modificato e `pipeline/latex_pipeline/safety.py` e
-  `pipeline/tests/unit/test_safety.py` erano già presenti come file non tracciati. Non sono stati
-  committati né sovrascritti. Il repository Desktop
-  `../latex-assistant/latex-assistant/` è pulito al commit `2ad0f2d`. In `main` non ci sono ancora
-  requisiti m03 o m04.
 - **Lingua e struttura.** La prosa è in italiano; identificatori, nomi di file e commenti nel
   codice sono in inglese. Per ogni modulo Python modificato si usa
-  `pipeline/tests/unit/test_<file>.py`. Non si aggiungono dipendenze.
+  `pipeline/tests/unit/test_<file>.py`. Dichiarare `pydantic` come dipendenza diretta della
+  pipeline, perché `models.py` lo importa; aggiornare `pipeline/pyproject.toml` e
+  `pipeline/uv.lock` con uv.
 - **Prior art Desktop.** Riutilizzare la forma e il comportamento verificati nei file citati nei
   passi, adattandoli alla pipeline Telegram; non copiare interi moduli o i provider reali. Il
   `FakeLlmClient` Desktop che riproduce risposte in coda è un doppio per i test, non il fake di
@@ -40,8 +36,10 @@ restituire il PDF fisso.
   `block.text`; il limite si controlla prima della chiamata LLM. Dopo la normalizzazione Unicode,
   applicare nell'ordine: errore LLM; JSON non valido o `block_id` errato; comando vietato;
   carattere di controllo; graffe non bilanciate; comando matematico fuori dal math mode. Il primo
-  controllo che fallisce determina il motivo. I motivi pubblici sono `too_long`, `llm_error`,
-  `invalid_json`, `forbidden_command`, `broken_escape`, `unbalanced_braces` e `unwrapped_math`.
+  controllo che fallisce determina il motivo. Rifiutare come comandi vietati `\csname` e
+  `\makeatletter`, e rifiutare la sequenza `^^` ovunque nel LaTeX. I motivi pubblici sono
+  `too_long`, `llm_error`, `invalid_json`, `forbidden_command`, `broken_escape`,
+  `unbalanced_braces` e `unwrapped_math`.
 - **Fake e contratto JSON.** Il client di prodotto è deterministico, legge dal payload
   `block_id`, `block_type` e `text_it`, e non usa rete né provider reali. Il mapping fisso è:
   `paragraph` → `Paragrafo convertito dall'LLM finto.`, `heading` →
@@ -63,12 +61,12 @@ restituire il PDF fisso.
   `LlmClient` mantiene `complete_json(system, user, *, schema)` per non introdurre un'interfaccia
   incompatibile con il successivo client reale.
 - **Test e baseline verificata.** Eseguire i test Python dalla cartella del componente con
-  `uv run python -m pytest`; lint, formattazione e tipi con `uv run ruff check .`,
-  `uv run ruff format --check .` e `uv run ty check`. Per `web`, usare `npm.cmd test`,
-  `npm.cmd run check` e `npm.cmd run typecheck` (con dipendenze installate da
-  `npm.cmd ci`). Durante la pianificazione: pipeline, 69 test passati e coverage 98,86%; web, 11
-  test passati e coverage 100%, Biome e TypeScript passati; compiler, 9 test passati e coverage
-  100%. L'end-to-end non è stato eseguito: i requisiti m03/m04 non sono ancora in `main`.
+  `uv run pytest`; lint, formattazione e tipi con `uv run ruff check .`,
+  `uv run ruff format --check .` e `uv run ty check`. Per `web`, usare `npm run test`,
+  `npm run check` e `npm run typecheck` (con dipendenze installate da `npm ci`). Durante la
+  pianificazione: pipeline, 69 test passati e coverage 98,86%; web, 11 test passati e coverage
+  100%, Biome e TypeScript passati; compiler, 9 test passati e coverage 100%. L'end-to-end non è
+  stato eseguito: i requisiti m03/m04 non sono ancora in `main`.
 
 ### Override
 
@@ -95,35 +93,46 @@ restituire il PDF fisso.
    il percorso della pagina; non è soltanto una fixture isolata per il test web. Per decisione
    dell'utente non si aggiunge una logica speciale per `display_math`: il tipo resta ammesso dallo
    schema e il fake usa il mapping fisso sopra.
+9. **Bloccare gli escape LaTeX segnalati in revisione.** Il filtro rifiuta `\csname`,
+    `\makeatletter` e `^^` in ogni posizione, con motivo `forbidden_command`; i test coprono i tre
+    input che possono leggere un file tramite espansione TeX. L'isolamento del compilatore resta
+    comunque necessario e appartiene a m07.
+10. **Dipendenza Pydantic dichiarata direttamente.** `models.py` importa Pydantic, quindi la
+    pipeline lo dichiara in `pipeline/pyproject.toml` e lo registra in `pipeline/uv.lock`, invece
+    di dipendere dalla sua presenza indiretta tramite FastAPI.
 
 ## Passi
 
-### 1. Riutilizzare modelli e segmentatore
+### 1. Implementare modelli e segmentatore
 
-- **What.** Riutilizzare i modelli e la segmentazione già implementati.
+- **What.** Implementare i modelli dei blocchi e la loro segmentazione deterministica.
 - **Where.**
   - `pipeline/latex_pipeline/models.py`
   - `pipeline/latex_pipeline/segmenter.py`
   - `pipeline/tests/unit/test_models.py`
   - `pipeline/tests/unit/test_segmenter.py`
-- **How.** Non ricopiare il codice Desktop: modelli Pydantic, validazione della risposta e
-  segmentazione stabile sono già presenti in questo branch e AC-1 è già verificato. Mantenerne il
-  contratto mentre i passi successivi aggiungono la conversione. La forma di riferimento è
+- **How.** Definire in `models.py` i modelli `Block`, `LlmResponse`, `BlockResult`,
+  `ConvertedBlock` e `Report`, con `parse_llm_response` che valida JSON, schema e `block_id`.
+  Implementare in `segmenter.py` la divisione alle righe vuote, il riconoscimento di titoli,
+  liste e paragrafi, e ID stabili secondo le Convenzioni. Aggiungere i test per i modelli, i tipi
+  di blocco, l'ordine e la stabilità degli ID. La forma di riferimento è
   `../latex-assistant/latex-assistant/src/models.py:11-45` e
   `../latex-assistant/latex-assistant/src/segmenter.py:1-48`.
 - **Depends on.** —
 
-### 2. Riutilizzare normalizzazione e controlli LaTeX
+### 2. Implementare normalizzazione e controlli LaTeX
 
-- **What.** Riutilizzare la normalizzazione Unicode e i controlli LaTeX presenti.
+- **What.** Implementare la normalizzazione Unicode e i controlli LaTeX.
 - **Where.**
   - `pipeline/latex_pipeline/safety.py`
   - `pipeline/tests/unit/test_safety.py`
-- **How.** `safety.py` e i suoi test sono già presenti nel worktree: conservarli e non riscriverli.
-  Le funzioni coprono normalizzazione Unicode, comandi vietati, caratteri di controllo, graffe e
-  matematica fuori dal math mode; i test correnti passano. La conversione deve invocare questi
-  controlli nell'ordine stabilito nelle Convenzioni. La forma di riferimento è
-  `../latex-assistant/latex-assistant/src/safety.py:1-358`.
+- **How.** Implementare la normalizzazione Unicode, il rifiuto dei comandi e delle sequenze
+  vietati, il controllo dei caratteri di controllo, delle graffe e dei comandi matematici fuori
+  dal math mode. Includere `\csname`, `\makeatletter` e `^^` nel controllo dei comandi vietati e
+  aggiungere test per `\csname input\endcsname{/etc/passwd}`, `$^^5cinput{/etc/passwd}$` e
+  `\makeatletter\@input{/etc/passwd}\makeatother`. I test verificano anche i casi validi e i
+  singoli controlli; la conversione li applica nell'ordine delle Convenzioni. La forma di
+  riferimento è `../latex-assistant/latex-assistant/src/safety.py:1-358`.
 - **Depends on.** —
 
 ### 3. Creare il client finto di prodotto
@@ -252,8 +261,8 @@ why — to `DECISIONS.md` beside this plan, the moment it's settled.
 
 - *Depends on* niente
 - *Try it* avviare `docker compose up --build pipeline web compiler`, verificare
-  `curl.exe http://127.0.0.1:8080/api/status` dopo il task 1.5, e da `pipeline/` eseguire
-  `uv run python -m pytest tests/unit/test_pipeline.py` per provare la conversione.
+  `curl http://127.0.0.1:8080/api/status` dopo il task 1.5, e da `pipeline/` eseguire
+  `uv run pytest tests/unit/test_pipeline.py` per provare la conversione.
 
 - [x] **1.1 Aggiungere modelli dei blocchi e segmentazione** — step 1
   - *Done when* `pipeline/tests/unit/test_models.py` e

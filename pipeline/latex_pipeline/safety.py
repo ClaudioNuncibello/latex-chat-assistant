@@ -15,6 +15,8 @@ FORBIDDEN_COMMANDS = frozenset(
         "newcommand",
         "renewcommand",
         "catcode",
+        "csname",
+        "makeatletter",
     }
 )
 
@@ -23,6 +25,8 @@ _TOKEN = re.compile(r"\\\\|\\([A-Za-z]+)")
 
 def find_forbidden(latex: str) -> list[str]:
     found: list[str] = []
+    if "^^" in latex:
+        found.append("^^")
     for match in _TOKEN.finditer(latex):
         word = match.group(1)
         if word in FORBIDDEN_COMMANDS and f"\\{word}" not in found:
