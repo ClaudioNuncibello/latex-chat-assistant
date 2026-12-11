@@ -24,22 +24,21 @@ jobs:
         with:
           enable-cache: true
 
-      # --locked: fails if uv.lock is out of date with the pyproject.toml files
-      # --all-packages: installs every workspace component, not only the root
-      - name: Install dependencies
-        run: uv sync --all-packages --locked
+      # --locked: fails if uv.lock is out of date with pyproject.toml
+      - name: Install pipeline dependencies
+        working-directory: pipeline
+        run: uv sync --locked
 
-      # The folders to test are `testpaths` in the root pyproject.toml.
-      # pytest exits with code 5 when it collects no tests, so a wrong `testpaths`
+      # pytest exits with code 5 when it collects no tests, so a wrong test folder
       # turns the check red instead of passing silently.
-      # Coverage is measured through `addopts` and fails below 90% (`fail_under`).
-      # While the repo has no Python file the step passes without running pytest;
-      # the first .py file turns the tests on again.
-      - name: Run unit tests with coverage
-        shell: bash
-        run: |
-          if [ -z "$(git ls-files '*.py')" ]; then
-            echo "No Python files yet: unit tests skipped"
-          else
-            uv run pytest
-          fi
+      - name: Run pipeline unit tests
+        working-directory: pipeline
+        run: uv run pytest
+
+      - name: Install compiler dependencies
+        working-directory: compiler
+        run: uv sync --locked
+
+      - name: Run compiler unit tests
+        working-directory: compiler
+        run: uv run pytest

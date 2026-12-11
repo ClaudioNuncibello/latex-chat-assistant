@@ -6,11 +6,11 @@ Docker: `web` → `pipeline` → `compiler`. La pipeline chiama il modello lingu
 
 ## Comandi
 
-Python, dalla radice:
+Python, dalla cartella della componente (`pipeline/`, `compiler/`):
 
 ```
-uv sync                      # installa il workspace
-uv run pytest                # unit test con coverage; fallisce finché non c'è il primo test Python
+uv sync                      # installa le dipendenze, strumenti di sviluppo compresi
+uv run pytest                # unit test con coverage
 uv run ruff check .          # lint
 uv run ruff format .         # formattazione (--check per solo verificare)
 uv run ty check              # controllo dei tipi
@@ -28,11 +28,17 @@ npm run build                # build dei file statici
 npm run dev                  # server di sviluppo di Vite (non verificato)
 ```
 
-Container di `web`, dalla radice (non verificati):
+Container, dalla radice:
 
 ```
 docker build -t latex-chat-web web
 docker run --rm --name latex-chat-web -p 127.0.0.1:8080:8080 latex-chat-web    # http://127.0.0.1:8080
+docker build -t latex-chat-pipeline pipeline
+docker run --rm -p 127.0.0.1:8000:8000 latex-chat-pipeline   # http://127.0.0.1:8000/api/status
+docker build -t latex-chat-compiler compiler
+docker run --rm -p 127.0.0.1:8001:8000 latex-chat-compiler   # POST http://127.0.0.1:8001/compile
+docker compose up --build    # web, pipeline e compiler; pagina su http://127.0.0.1:8080
+docker compose down
 ```
 
 Un comando nuovo si aggiunge qui.
@@ -116,12 +122,10 @@ La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, c
 ### Test
 
 - Ogni file di codice e ogni script ha i suoi unit test, scritti nello stesso task. Coverage almeno
-  al 90%, altrimenti il controllo fallisce (Python: `fail_under` in `pyproject.toml`; `web`: soglie
-  in `web/vite.config.ts`).
+  al 90%, altrimenti il controllo fallisce (Python: `fail_under` nel `pyproject.toml` della
+  componente; `web`: soglie in `web/vite.config.ts`).
 - I test stanno in `<componente>/tests/unit/`, un file `test_<file>` per ogni file testato (in
   `web`: `web/src/<file>.tsx` → `web/tests/unit/test_<file>.tsx`).
-- Componenti Python: con il primo test, `<componente>/tests/unit` si aggiunge a `testpaths` nel
-  `pyproject.toml` della radice, altrimenti pytest non lo esegue.
 - Nessun test dipende da un modello vero: la pipeline si prova con l'LLM finto.
 - Le immagini Docker finali non contengono i test.
 - Gli end-to-end, finché non girano nella CI, si lanciano a mano quando una modifica tocca i punti
@@ -129,10 +133,10 @@ La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, c
 
 ### Dipendenze
 
-- Python: solo uv, con `pyproject.toml` e `uv.lock`, senza `requirements.txt`. Il `uv.lock` è uno
-  solo, nella radice, e si modifica solo con uv. Il gruppo `dev` sta nel `pyproject.toml` della
-  radice. Una componente nuova si aggiunge a `members`; la sua immagine installa solo lei, con
-  `uv sync --package <componente>`.
+- Python: solo uv, senza `requirements.txt`. Ogni componente ha nella sua cartella il suo
+  `pyproject.toml`, con il gruppo `dev`, e il suo `uv.lock`, che si modifica solo con uv. La sua
+  immagine installa con `uv sync --locked --no-dev`. La configurazione di ruff è una sola, in
+  `ruff.toml` nella radice: una componente nuova si aggiunge al suo `src`.
 - `web`: un pacchetto si aggiunge da `web/` con `npm install <pacchetto>`; `package-lock.json` si
   modifica solo con npm; l'immagine installa con `npm ci`.
 
@@ -154,7 +158,8 @@ quella cartella.
 ### Una componente nuova
 
 - La cartella `<componente>/` con le dipendenze, un primo file con il suo test, `Dockerfile` e
-  `.dockerignore`. Python: `members` e `testpaths` nel `pyproject.toml` della radice.
+  `.dockerignore`. Python: i suoi passi in `test.yml` e `lint.yml`, dentro i job esistenti e senza
+  cambiarne i nomi, che il ruleset di `main` richiede; la sua cartella in `src` di `ruff.toml`.
 - Un linguaggio senza workflow: un workflow nuovo, che parte su ogni PR senza filtro `paths` (un
   controllo obbligatorio saltato resta in attesa e blocca il merge); chi amministra la repo lo
   rende obbligatorio su `main`.

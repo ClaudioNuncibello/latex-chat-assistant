@@ -11,7 +11,7 @@ Le milestone della pagina seguono il mockup `docs/skeleton/chat-mockup.html`.
 
 | # | Milestone | Dipende da | Ambito | Stato |
 |---|---|---|---|---|
-| m01 | Container collegati | — | `pipeline`, `compiler`, `web`, compose | in corso |
+| m01 | Container collegati | — | `pipeline`, `compiler`, `web`, compose | chiusa |
 | m02 | Chat nella pagina | — | `web` | da fare |
 | m03 | Dal testo al PDF allegato (modalità *pass*) | m01, m02 | `pipeline`, `web` | da fare |
 | m04 | End-to-end nella CI | m03 | end-to-end, CI | da fare |
@@ -50,8 +50,7 @@ pipeline attraverso `web`.
   nell'immagine del compilatore non c'è TeX Live). Se cambia uno dei due, si rigenera l'altro.
 - **Compose** con i tre container; `ollama` non c'è ancora. Solo `web` pubblica una porta, su
   `127.0.0.1:8080`. `compiler` sta già nella rete interna senza internet.
-- **Inoltro di `/api/*`** da `web` alla pipeline, con il buffering spento, perché gli eventi SSE
-  arrivino subito.
+- **Inoltro di `/api/*`** da `web` alla pipeline.
 
 ```latex
 \documentclass[11pt,a4paper]{article}
@@ -143,7 +142,12 @@ conserva il PDF che torna. Non ha test mode. La sostituisce l'LLM finto in m05.
 - le tre azioni dell'allegato funzionano con il sistema avviato dal compose;
 - gli unit test passano con pipeline e compilatore simulati, con coverage almeno al 90%.
 
-**Note:** nessuna libreria nuova per l'allegato.
+**Note:**
+
+- Nessuna libreria nuova per l'allegato.
+- Starlette dichiara deprecato `httpx` nel `TestClient`, a favore di `httpx2`; in m01 l'avviso è
+  stato accettato. Il client verso il compilatore decide se restare su `httpx`: passare a `httpx2`
+  richiede l'approvazione dell'utente.
 
 ## m04 End-to-end nella CI
 
@@ -243,6 +247,7 @@ con il modello scelto.
 | L8 | Dove si tiene la chiave API? | mai nell'immagine, nel repo o nei log | variabile d'ambiente o secret di Docker |
 | L9 | Il modello (circa 2 GB) si scarica al primo avvio: chi lo scarica e dove? | primo avvio lento; nella CI non serve, perché usa l'LLM finto | volume del container `ollama` e comando documentato |
 | — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando il job si ferma? | senza un evento la pagina resta in attesa per sempre | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
+| — | Oggi la pipeline esce sempre su internet, attraverso la rete `frontend` del compose, che non è interna: l'uscita va limitata al solo backend API? | l'architettura prevede l'uscita solo per il backend API | al Refine (propensione: sì) |
 
 **Note:** le ipotesi L4 (modello che basta per la demo, modello OpenAI da offrire) e L6 (il prompt
 `v2` con un modello OpenAI) di `IDEA.md` si possono misurare quando c'è il client API.
@@ -283,6 +288,8 @@ La pagina mostra in ogni momento se il modello è occupato, a che punto è il jo
   - *fallito*, con una causa tra: modello non disponibile, compilazione fallita, testo vuoto o
     troppo lungo, tempo scaduto, annullato dall'utente. Il nome dell'evento `failed` è già
     riservato.
+- **Inoltro senza buffering:** in `web/nginx.conf` l'inoltro di `/api/*` ha il buffering spento,
+  perché gli eventi SSE arrivino alla pagina subito e non tutti insieme alla fine.
 
 **Finito quando:**
 
