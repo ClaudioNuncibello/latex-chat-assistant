@@ -245,3 +245,53 @@ restituire il PDF fisso.
 
 When a settled decision deviates from or extends this plan, append one line — the decision and its
 why — to `DECISIONS.md` beside this plan, the moment it's settled.
+
+## Tasks
+
+### Group 1 — Conversione della pipeline con LLM finto
+
+- *Depends on* niente
+- *Try it* avviare `docker compose up --build pipeline web compiler`, verificare
+  `curl.exe http://127.0.0.1:8080/api/status` dopo il task 1.5, e da `pipeline/` eseguire
+  `uv run python -m pytest tests/unit/test_pipeline.py` per provare la conversione.
+
+- [x] **1.1 Aggiungere modelli dei blocchi e segmentazione** — step 1
+  - *Done when* `pipeline/tests/unit/test_models.py` e
+    `pipeline/tests/unit/test_segmenter.py` passano; heading, paragrafi, liste e ID stabili sono
+    verificati.
+  - *Satisfies* AC-1
+  - *Commit* `feat(pipeline): add block models and segmentation`
+
+- [x] **1.2 Aggiungere normalizzazione Unicode e controlli LaTeX** — step 2
+  - *Done when* `pipeline/tests/unit/test_safety.py` passa e copre normalizzazione, comandi vietati,
+    caratteri di controllo, graffe e matematica fuori dal math mode.
+  - *Satisfies* AC-4
+  - *Commit* `feat(pipeline): add LaTeX safety checks`
+
+- [ ] **1.3 Aggiungere il client LLM finto** — step 3
+  - *Done when* `pipeline/tests/unit/test_llm_client.py` passa e verifica JSON deterministico,
+    `block_id` corrispondente, schema flat e assenza di chiamate di rete.
+  - *Satisfies* AC-2
+  - *Commit* `feat(pipeline): add deterministic fake LLM`
+
+- [ ] **1.4 Convertire i blocchi e assemblare il documento fisso** — step 4
+  - *Done when* i test di converter, assembler e pipeline passano; limiti 3000/3001, ordine degli
+    errori, avvisi e continuità dopo un blocco fallito sono verificati.
+  - *Satisfies* AC-3, AC-4, AC-5, AC-6
+  - *Commit* `feat(pipeline): assemble converted blocks`
+
+- [ ] **1.5 Attivare il fake e dichiarare il test mode** — step 5
+  - *Done when* `GET /api/status` restituisce `status: "ok"` e `test_mode: true`; all'avvio compare
+    `FAKE LLM ACTIVE`; i test pipeline e l'avvio del compose passano.
+  - *Satisfies* AC-7
+  - *Commit* `feat(pipeline): enable fake LLM test mode`
+
+### Group 2 — Integrazione del fake nei job e nella pagina
+
+- *Depends on* Group 1 e completamento dei requisiti e dell'implementazione m03/m04
+
+- [ ] **2.1 Integrare la conversione nei job e mostrare il badge test mode** — step 6
+  - *Done when* i test unitari Python e web modificati passano con coverage almeno al 90%;
+    l'end-to-end col compose conserva il PDF fisso, espone il `.tex` dinamico e mostra `test mode`.
+  - *Satisfies* AC-8 (manual — leave unticked, report as pending), AC-9
+  - *Commit* `feat(pipeline): integrate fake conversion with jobs`
