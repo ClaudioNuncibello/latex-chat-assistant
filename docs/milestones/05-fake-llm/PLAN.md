@@ -234,7 +234,7 @@ e il badge nella pagina. Il compilatore continua a restituire il PDF fisso di m0
 
 ## Criteri di accettazione
 
-- [ ] AC-1 → step 1: il testo è diviso nei tipi previsti nell'ordine originale; i titoli non
+- [x] AC-1 → step 1: il testo è diviso nei tipi previsti nell'ordine originale; i titoli non
   contengono `#`, liste con `-` e numeri sono riconosciute e gli identificatori restano stabili
   tra chiamate e posizioni.
 - [ ] AC-2 → step 3: il LLM finto produce una risposta JSON valida e ripetibile per ogni tipo,
@@ -271,7 +271,7 @@ il motivo a `DECISIONS.md` accanto a questo piano, nel momento in cui viene stab
   `cd pipeline && uv run python -m pytest` after task 1.4 to exercise conversion from a small
   Python invocation or the unit test suite.
 
-- [ ] **1.1 add block models and segmentation** — step 1
+- [x] **1.1 add block models and segmentation** — step 1
   - *Done when* `pipeline/tests/unit/test_models.py` and
     `pipeline/tests/unit/test_segmenter.py` pass; headings, paragraphs, lists and stable IDs are
     verified.
