@@ -458,7 +458,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-1, AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-15, AC-16
   - *Commit* `feat(web): add chat state hook with typed replies`
 
-- [ ] **1.4 Scrivere lo storico a schermo** — passo 4
+- [x] **1.4 Scrivere lo storico a schermo** — passo 4
   - *Done when* `test_ChatLog.tsx` copre classi, testo, scorrimento e `aria-busy` del passo 4; da
     `web/`, `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-3, AC-15, AC-16
