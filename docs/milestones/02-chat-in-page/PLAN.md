@@ -445,7 +445,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-1, AC-3, AC-7, AC-9, AC-15, AC-16
   - *Commit* `feat(web): add chat texts and reply selection`
 
-- [ ] **1.2 Scrivere lo storico delle frecce** — passo 2
+- [x] **1.2 Scrivere lo storico delle frecce** — passo 2
   - *Done when* `test_inputHistory.ts` copre i casi del passo 2; da `web/`, `npm run check`,
     `npm run test`, `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-10, AC-15, AC-16
