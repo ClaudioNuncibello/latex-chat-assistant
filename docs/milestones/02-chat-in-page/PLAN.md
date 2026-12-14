@@ -425,3 +425,62 @@ in `web/tests/unit/`.
 Quando una decisione presa durante il lavoro si discosta da questo piano o lo estende, aggiungere
 una riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo piano, nel momento in
 cui la decisione è presa.
+
+## Tasks
+
+Ogni gruppo è un «task» di `AGENTS.md`: un branch e una PR nel branch della milestone. Ogni task
+qui sotto è un commit su quel branch.
+
+### Group 1 — La chat funzionante nella pagina
+
+- *Depends on* nothing
+- *Try it* dalla radice, `docker build -t latex-chat-web web` e
+  `docker run --rm --name latex-chat-web -p 127.0.0.1:8080:8080 latex-chat-web`; aprire
+  `http://127.0.0.1:8080`, aspettare il saluto alla fine del loader, poi inviare `ciao`, `/help`,
+  `/ciao a tutti`, `/clear` e usare le frecce su e giù.
+
+- [ ] **1.1 Scrivere i testi e la scelta della risposta** — passo 1
+  - *Done when* `test_chat.ts` copre i casi del passo 1; da `web/`, `npm run check`,
+    `npm run test`, `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-1, AC-3, AC-7, AC-9, AC-15, AC-16
+  - *Commit* `feat(web): add chat texts and reply selection`
+
+- [ ] **1.2 Scrivere lo storico delle frecce** — passo 2
+  - *Done when* `test_inputHistory.ts` copre i casi del passo 2; da `web/`, `npm run check`,
+    `npm run test`, `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-10, AC-15, AC-16
+  - *Commit* `feat(web): add input history for arrow keys`
+
+- [ ] **1.3 Scrivere lo stato della chat** — passo 3
+  - *Done when* `test_useChat.ts` copre i casi del passo 3 (saluto, «Riduci movimento»,
+    `StrictMode`, `send` per risposta, `/help`, comando sconosciuto e `/clear`); da `web/`,
+    `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-1, AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-15, AC-16
+  - *Commit* `feat(web): add chat state hook with typed replies`
+
+- [ ] **1.4 Scrivere lo storico a schermo** — passo 4
+  - *Done when* `test_ChatLog.tsx` copre classi, testo, scorrimento e `aria-busy` del passo 4; da
+    `web/`, `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-3, AC-15, AC-16
+  - *Commit* `feat(web): add chat log component`
+
+- [ ] **1.5 Collegare la barra all'invio e allo storico delle frecce** — passo 5
+  - *Done when* i nuovi test di `test_PromptBar.tsx` e `test_App.tsx` del passo 5 passano insieme a
+    quelli di prima; da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e
+    `npm run build` passano; la pagina del *Try it* mostra saluto, risposta, comandi e frecce.
+  - *Satisfies* AC-1, AC-3, AC-4, AC-5, AC-6, AC-10, AC-11, AC-12, AC-15, AC-16
+  - *Commit* `feat(web): wire prompt bar to chat and input history`
+
+### Group 2 — Il clic sull'area della chat e la verifica completa
+
+- *Depends on* Group 1
+
+- [ ] **2.1 Mettere il cursore nella casella con un clic sull'area e controllare la pagina** —
+      passi 6–7
+  - *Done when* i test dei percorsi completi del passo 6 in `test_App.tsx` passano; da `web/`,
+    `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano; la ricerca di
+    AC-14 non trova nulla; il controllo nel browser del passo 7 è fatto dall'utente e il suo esito
+    è nella descrizione della PR.
+  - *Satisfies* AC-1, AC-3, AC-4, AC-6, AC-7, AC-8, AC-9, AC-11, AC-12, AC-13, AC-14, AC-15,
+    AC-16, AC-17
+  - *Commit* `feat(web): focus text box on chat area click`
