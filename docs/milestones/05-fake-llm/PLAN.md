@@ -237,7 +237,7 @@ e il badge nella pagina. Il compilatore continua a restituire il PDF fisso di m0
 - [x] AC-1 → step 1: il testo è diviso nei tipi previsti nell'ordine originale; i titoli non
   contengono `#`, liste con `-` e numeri sono riconosciute e gli identificatori restano stabili
   tra chiamate e posizioni.
-- [ ] AC-2 → step 3: il LLM finto produce una risposta JSON valida e ripetibile per ogni tipo,
+- [x] AC-2 → step 3: il LLM finto produce una risposta JSON valida e ripetibile per ogni tipo,
   usa l'identificativo ricevuto e non contatta servizi esterni.
 - [ ] AC-3 → step 4: un blocco da 3000 caratteri viene elaborato; uno da 3001 riceve
   `too_long` e non viene inviato al fake.
@@ -284,7 +284,7 @@ il motivo a `DECISIONS.md` accanto a questo piano, nel momento in cui viene stab
   - *Satisfies* AC-4
   - *Commit* `feat(pipeline): add LaTeX safety checks`
 
-- [ ] **1.3 add fake LLM client contract** — step 3
+- [x] **1.3 add fake LLM client contract** — step 3
   - *Done when* `pipeline/tests/unit/test_llm_client.py` passes and proves deterministic JSON,
     matching `block_id`, flat schema validity and no network access.
   - *Satisfies* AC-2
