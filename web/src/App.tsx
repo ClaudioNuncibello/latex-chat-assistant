@@ -1,7 +1,13 @@
+import { useRef } from "react";
 import "./App.css";
+import { ChatLog } from "./ChatLog";
 import { PromptBar } from "./PromptBar";
+import { useChat } from "./useChat";
 
 export function App() {
+  const { lines, busy, send } = useChat();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
   return (
     <main className="app">
       {/* Decorative area: the mascot is a separate page in public/animations */}
@@ -13,8 +19,8 @@ export function App() {
           <span className="terminal-dots">● ● ●</span>latex-assistant
           <span className="terminal-subtitle"> — chat</span>
         </header>
-        <div className="terminal-log" role="log" aria-live="polite" />
-        <PromptBar />
+        <ChatLog lines={lines} busy={busy} />
+        <PromptBar disabled={busy} onSend={send} inputRef={inputRef} />
       </section>
     </main>
   );
