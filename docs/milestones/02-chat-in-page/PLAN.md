@@ -638,7 +638,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-16, AC-18
   - *Commit* `feat(web): align user lines to the right`
 
-- [ ] **1.8 Limitare le righe al 60% della larghezza** — passo 10
+- [x] **1.8 Limitare le righe al 60% della larghezza** — passo 10
   - *Done when* da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e
     `npm run build` passano; nella pagina del *Try it* nessuna riga supera il 60% della larghezza
     dello storico, e quelle dell'utente restano a destra (controllo dell'utente).

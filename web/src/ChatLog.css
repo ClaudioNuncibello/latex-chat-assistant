@@ -2,11 +2,13 @@
   margin: 0 0 0.35em;
   white-space: pre-wrap;
   word-break: break-word;
+  max-width: 60%;
 }
 
 .chat-line.user {
   color: var(--text-input);
   text-align: right;
+  margin-left: auto;
 }
 
 .chat-line.user::before {
