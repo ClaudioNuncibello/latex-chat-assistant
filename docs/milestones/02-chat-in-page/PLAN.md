@@ -439,7 +439,7 @@ qui sotto è un commit su quel branch.
   `http://127.0.0.1:8080`, aspettare il saluto alla fine del loader, poi inviare `ciao`, `/help`,
   `/ciao a tutti`, `/clear` e usare le frecce su e giù.
 
-- [ ] **1.1 Scrivere i testi e la scelta della risposta** — passo 1
+- [x] **1.1 Scrivere i testi e la scelta della risposta** — passo 1
   - *Done when* `test_chat.ts` copre i casi del passo 1; da `web/`, `npm run check`,
     `npm run test`, `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-1, AC-3, AC-7, AC-9, AC-15, AC-16
