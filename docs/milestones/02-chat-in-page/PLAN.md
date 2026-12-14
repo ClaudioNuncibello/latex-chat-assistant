@@ -380,7 +380,7 @@ in `web/tests/unit/`.
       `prova: "integrale da 0 a infinito di x al quadrato dx"   (/help per i comandi)`), una sola
       volta; prima della fine del saluto la casella è disattivata, dopo è attiva e ha il cursore.
       → passi 1, 3, 5, 6
-- [ ] AC-2 Con il movimento attivo, il saluto e la riga del bot compaiono una lettera alla volta;
+- [x] AC-2 Con il movimento attivo, il saluto e la riga del bot compaiono una lettera alla volta;
       con «Riduci movimento» acceso compaiono subito interi. → passo 3
 - [ ] AC-3 Scritto `ciao` e premuto Invio, lo storico mostra `❯ ciao` e poi
       `λ per ora è solo una demo: la conversione in LaTeX non è ancora collegata.`; la casella è
@@ -451,7 +451,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-10, AC-15, AC-16
   - *Commit* `feat(web): add input history for arrow keys`
 
-- [ ] **1.3 Scrivere lo stato della chat** — passo 3
+- [x] **1.3 Scrivere lo stato della chat** — passo 3
   - *Done when* `test_useChat.ts` copre i casi del passo 3 (saluto, «Riduci movimento»,
     `StrictMode`, `send` per risposta, `/help`, comando sconosciuto e `/clear`); da `web/`,
     `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
