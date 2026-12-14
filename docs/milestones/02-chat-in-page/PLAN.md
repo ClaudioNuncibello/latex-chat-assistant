@@ -536,7 +536,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-2, AC-7, AC-9, AC-15, AC-16
   - *Commit* `feat(web): type command replies letter by letter`
 
-- [ ] **1.7 Mettere le righe dell'utente a destra** — passo 9
+- [x] **1.7 Mettere le righe dell'utente a destra** — passo 9
   - *Done when* da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e
     `npm run build` passano; nella pagina del *Try it* le righe dell'utente stanno a destra e
     quelle del bot e di sistema a sinistra (controllo dell'utente).

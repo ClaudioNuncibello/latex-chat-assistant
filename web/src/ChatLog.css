@@ -6,6 +6,7 @@
 
 .chat-line.user {
   color: var(--text-input);
+  text-align: right;
 }
 
 .chat-line.user::before {
