@@ -433,7 +433,7 @@ sconosciuto si scrivono lettera per lettera (passo 8) e le righe dell'utente sta
       `prova: "integrale da 0 a infinito di x al quadrato dx"   (/help per i comandi)`), una sola
       volta; prima della fine del saluto la casella è disattivata, dopo è attiva e ha il cursore.
       → passi 1, 3, 5, 6
-- [ ] AC-2 Con il movimento attivo, il saluto, la riga del bot, le righe di `/help` e la riga del
+- [x] AC-2 Con il movimento attivo, il saluto, la riga del bot, le righe di `/help` e la riga del
       comando sconosciuto compaiono una lettera alla volta, e intanto la casella è disattivata;
       con «Riduci movimento» acceso compaiono subito intere. → passi 3, 8
 - [ ] AC-3 Scritto `ciao` e premuto Invio, lo storico mostra `❯ ciao` e poi
@@ -530,7 +530,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-1, AC-3, AC-4, AC-5, AC-6, AC-10, AC-11, AC-12, AC-15, AC-16
   - *Commit* `feat(web): wire prompt bar to chat and input history`
 
-- [ ] **1.6 Scrivere lettera per lettera anche le righe dei comandi** — passo 8
+- [x] **1.6 Scrivere lettera per lettera anche le righe dei comandi** — passo 8
   - *Done when* i test di `test_useChat.ts` del passo 8 passano insieme agli altri; da `web/`,
     `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-2, AC-7, AC-9, AC-15, AC-16

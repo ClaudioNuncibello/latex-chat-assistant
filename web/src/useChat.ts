@@ -64,14 +64,14 @@ export function useChat(): {
       return;
     }
     append("user", text);
+    setBusy(true);
     if (answer.kind === "system") {
       for (const line of answer.lines) {
-        append("sys", line);
+        await typeLine("sys", line);
       }
-      return;
+    } else {
+      await typeLine("bot", answer.text);
     }
-    setBusy(true);
-    await typeLine("bot", answer.text);
     setBusy(false);
   }
 

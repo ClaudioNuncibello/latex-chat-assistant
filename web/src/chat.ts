@@ -8,7 +8,7 @@ export interface ChatLine {
 
 export type Reply =
   | { kind: "clear" }
-  | { kind: "system"; lines: readonly string[] } // shown at once, as system lines
+  | { kind: "system"; lines: readonly string[] } // typed letter by letter, as system lines
   | { kind: "bot"; text: string }; // typed letter by letter
 
 export const GREETING: readonly string[] = [

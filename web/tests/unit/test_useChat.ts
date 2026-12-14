@@ -122,41 +122,73 @@ test("a text gets the demo reply, typed while busy", async () => {
   expect(result.current.busy).toBe(false);
 });
 
-test("/help shows the help lines at once, with no bot line", () => {
+test("/help types the help lines while busy, with no bot line", async () => {
   vi.useFakeTimers();
+  reduceMotion(false);
   const { result } = renderHook(() => useChat());
 
   act(() => {
     void result.current.send("/help");
   });
+  expect(shown(result.current.lines)).toEqual([
+    ["user", "/help"],
+    ["sys", "s"],
+  ]);
+  expect(result.current.busy).toBe(true);
 
+  await act(() => vi.runAllTimersAsync());
   expect(shown(result.current.lines)).toEqual([
     ["user", "/help"],
     ...HELP.map((text) => ["sys", text]),
   ]);
+  expect(result.current.busy).toBe(false);
 });
 
-test("an unknown command shows its error line, with no bot line", () => {
+test("an unknown command types its error line while busy, with no bot line", async () => {
   vi.useFakeTimers();
+  reduceMotion(false);
   const { result } = renderHook(() => useChat());
 
   act(() => {
     void result.current.send("/ciao a tutti");
   });
+  expect(shown(result.current.lines)).toEqual([
+    ["user", "/ciao a tutti"],
+    ["sys", "c"],
+  ]);
+  expect(result.current.busy).toBe(true);
 
+  await act(() => vi.runAllTimersAsync());
   expect(shown(result.current.lines)).toEqual([
     ["user", "/ciao a tutti"],
     ["sys", "comando sconosciuto: /ciao  (prova /help)"],
   ]);
+  expect(result.current.busy).toBe(false);
 });
 
-test("/clear empties the log without its own line", () => {
+test("with reduced motion the help lines appear whole", async () => {
   vi.useFakeTimers();
+  reduceMotion(true);
+  const { result } = renderHook(() => useChat());
+
+  await act(() => result.current.send("/help"));
+
+  expect(shown(result.current.lines)).toEqual([
+    ["user", "/help"],
+    ...HELP.map((text) => ["sys", text]),
+  ]);
+  expect(result.current.busy).toBe(false);
+});
+
+test("/clear empties the log without its own line", async () => {
+  vi.useFakeTimers();
+  reduceMotion(false);
   const { result } = renderHook(() => useChat());
 
   act(() => {
     void result.current.send("/help");
   });
+  await act(() => vi.runAllTimersAsync());
   act(() => {
     void result.current.send("/clear");
   });
