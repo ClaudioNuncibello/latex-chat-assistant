@@ -387,7 +387,7 @@ in `web/tests/unit/`.
       vuota. → passi 1, 3, 4, 5, 6 (il tasto Invio vero si prova al passo 7)
 - [ ] AC-4 Lo stesso succede premendo «invia» invece di Invio, e la pagina non si ricarica.
       → passi 5, 6
-- [ ] AC-5 Inviare un testo vuoto o di soli spazi non aggiunge righe; `  ciao  ` compare come
+- [x] AC-5 Inviare un testo vuoto o di soli spazi non aggiunge righe; `  ciao  ` compare come
       `❯ ciao`. → passo 5
 - [ ] AC-6 Mentre la riga del bot si scrive, la casella è disattivata e Invio non manda nulla.
       → passi 3, 5, 6
@@ -398,7 +398,7 @@ in `web/tests/unit/`.
 - [ ] AC-8 `/clear` lascia lo storico vuoto, senza la riga `/clear` e senza saluto. → passi 3, 6
 - [ ] AC-9 `/ciao a tutti` mostra la riga dell'utente e
       `comando sconosciuto: /ciao  (prova /help)`, senza la risposta finta. → passi 1, 3, 6
-- [ ] AC-10 Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una
+- [x] AC-10 Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una
       quarta volta resta `uno`; freccia giù tre volte mostra `/help`, `due`, poi la casella vuota.
       → passi 2, 5
 - [ ] AC-11 Dopo `/clear`, freccia su mostra `/clear`, e poi i messaggi inviati prima. → passi 5, 6
@@ -464,7 +464,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-3, AC-15, AC-16
   - *Commit* `feat(web): add chat log component`
 
-- [ ] **1.5 Collegare la barra all'invio e allo storico delle frecce** — passo 5
+- [x] **1.5 Collegare la barra all'invio e allo storico delle frecce** — passo 5
   - *Done when* i nuovi test di `test_PromptBar.tsx` e `test_App.tsx` del passo 5 passano insieme a
     quelli di prima; da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e
     `npm run build` passano; la pagina del *Try it* mostra saluto, risposta, comandi e frecce.

@@ -1,20 +1,38 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { createRef } from "react";
+import { afterEach, expect, test, vi } from "vitest";
 import { PromptBar } from "../../src/PromptBar";
 
 afterEach(cleanup);
 
-test("renders a text box that accepts typing", () => {
-  render(<PromptBar />);
-
+function renderBar({ disabled = false, onSend = vi.fn() } = {}) {
+  const inputRef = createRef<HTMLInputElement>();
+  const view = render(<PromptBar disabled={disabled} onSend={onSend} inputRef={inputRef} />);
   const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Scrivi un messaggio" });
+  const form = input.closest("form") as HTMLFormElement;
+  return { ...view, input, form, onSend, inputRef };
+}
+
+function sendText(input: HTMLInputElement, form: HTMLFormElement, text: string) {
+  fireEvent.change(input, { target: { value: text } });
+  fireEvent.submit(form);
+}
+
+function press(input: HTMLInputElement, key: "ArrowUp" | "ArrowDown") {
+  fireEvent.keyDown(input, { key });
+  return input.value;
+}
+
+test("renders a text box that accepts typing", () => {
+  const { input } = renderBar();
+
   fireEvent.change(input, { target: { value: "x al quadrato" } });
 
   expect(input.value).toBe("x al quadrato");
 });
 
 test("renders the status, model, preview and send buttons", () => {
-  render(<PromptBar />);
+  renderBar();
 
   for (const name of ["stato", "modello: locale", "anteprima", "invia"]) {
     expect(screen.getByRole("button", { name })).toBeDefined();
@@ -22,7 +40,7 @@ test("renders the status, model, preview and send buttons", () => {
 });
 
 test("only the send button submits the form", () => {
-  render(<PromptBar />);
+  renderBar();
 
   const types = screen
     .getAllByRole<HTMLButtonElement>("button")
@@ -32,10 +50,147 @@ test("only the send button submits the form", () => {
 });
 
 test("does not reload the page when the form is submitted", () => {
-  render(<PromptBar />);
-
-  const form = screen.getByRole("textbox").closest("form") as HTMLFormElement;
+  const { form } = renderBar();
 
   // fireEvent returns false when the default browser action was prevented
   expect(fireEvent.submit(form)).toBe(false);
+});
+
+test("sends the text and empties the box when the form is submitted", () => {
+  const { input, form, onSend } = renderBar();
+
+  sendText(input, form, "ciao");
+
+  expect(onSend).toHaveBeenCalledExactlyOnceWith("ciao");
+  expect(input.value).toBe("");
+});
+
+test("sends the text and empties the box when the send button is clicked", () => {
+  const { input, onSend } = renderBar();
+
+  fireEvent.change(input, { target: { value: "ciao" } });
+  fireEvent.click(screen.getByRole("button", { name: "invia" }));
+
+  expect(onSend).toHaveBeenCalledExactlyOnceWith("ciao");
+  expect(input.value).toBe("");
+});
+
+test("trims the spaces around the text before sending it", () => {
+  const { input, form, onSend } = renderBar();
+
+  sendText(input, form, "  ciao  ");
+
+  expect(onSend).toHaveBeenCalledExactlyOnceWith("ciao");
+});
+
+test("does not send an empty text or one made only of spaces", () => {
+  const { input, form, onSend } = renderBar();
+
+  sendText(input, form, "");
+  sendText(input, form, "   ");
+
+  expect(onSend).not.toHaveBeenCalled();
+  expect(input.value).toBe("   ");
+});
+
+test("disables the text box and sends nothing while disabled", () => {
+  const { input, onSend } = renderBar({ disabled: true });
+
+  fireEvent.change(input, { target: { value: "ciao" } });
+  fireEvent.click(screen.getByRole("button", { name: "invia" }));
+
+  expect(input.disabled).toBe(true);
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+test("puts the cursor in the text box when it is enabled again", () => {
+  const onSend = vi.fn();
+  const { input, rerender, inputRef } = renderBar({ disabled: true, onSend });
+  expect(document.activeElement).not.toBe(input);
+
+  rerender(<PromptBar disabled={false} onSend={onSend} inputRef={inputRef} />);
+
+  expect(document.activeElement).toBe(input);
+});
+
+test("puts the cursor back in the text box after sending with the send button", () => {
+  const { input } = renderBar();
+  const send = screen.getByRole("button", { name: "invia" });
+
+  fireEvent.change(input, { target: { value: "ciao" } });
+  send.focus();
+  fireEvent.click(send);
+
+  expect(document.activeElement).toBe(input);
+});
+
+test("recalls the sent texts with the up and down arrows", () => {
+  const { input, form } = renderBar();
+  for (const text of ["uno", "/help", "due"]) {
+    sendText(input, form, text);
+  }
+
+  const up = [1, 2, 3, 4].map(() => press(input, "ArrowUp"));
+  const down = [1, 2, 3].map(() => press(input, "ArrowDown"));
+
+  expect(up).toEqual(["due", "/help", "uno", "uno"]);
+  expect(down).toEqual(["/help", "due", ""]);
+});
+
+test("keeps the typed text on arrow up when nothing was sent", () => {
+  const { input } = renderBar();
+
+  fireEvent.change(input, { target: { value: "bozza" } });
+
+  expect(press(input, "ArrowUp")).toBe("bozza");
+});
+
+test("empties the box on arrow down when already at the end", () => {
+  const { input } = renderBar();
+
+  fireEvent.change(input, { target: { value: "bozza" } });
+
+  expect(press(input, "ArrowDown")).toBe("");
+});
+
+test("replaces the typed text with the last sent one on arrow up", () => {
+  const { input, form } = renderBar();
+  sendText(input, form, "uno");
+
+  fireEvent.change(input, { target: { value: "bozza" } });
+
+  expect(press(input, "ArrowUp")).toBe("uno");
+});
+
+test("recalls the last sent text after sending a recalled one", () => {
+  const { input, form } = renderBar();
+  sendText(input, form, "uno");
+  sendText(input, form, "due");
+  press(input, "ArrowUp");
+  press(input, "ArrowUp");
+
+  sendText(input, form, "tre");
+
+  expect(press(input, "ArrowUp")).toBe("tre");
+});
+
+test("leaves other keys alone", () => {
+  const { input, form } = renderBar();
+  sendText(input, form, "uno");
+  fireEvent.change(input, { target: { value: "bozza" } });
+
+  expect(fireEvent.keyDown(input, { key: "ArrowLeft" })).toBe(true);
+  expect(input.value).toBe("bozza");
+});
+
+test("the status, model and preview buttons neither send nor change the text box", () => {
+  const { input, onSend } = renderBar();
+  fireEvent.change(input, { target: { value: "ciao" } });
+
+  for (const name of ["stato", "modello: locale", "anteprima"]) {
+    fireEvent.click(screen.getByRole("button", { name }));
+  }
+
+  expect(onSend).not.toHaveBeenCalled();
+  expect(input.value).toBe("ciao");
 });

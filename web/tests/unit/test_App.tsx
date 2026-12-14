@@ -40,3 +40,10 @@ test("renders the prompt bar inside the chat", () => {
   const chat = screen.getByRole("region", { name: "Chat" });
   expect(chat.contains(screen.getByRole("textbox", { name: "Scrivi un messaggio" }))).toBe(true);
 });
+
+test("disables the text box until the greeting is written", () => {
+  render(<App />);
+
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Scrivi un messaggio" });
+  expect(input.disabled).toBe(true);
+});
