@@ -6,19 +6,19 @@ import { PromptBar } from "../../src/PromptBar";
 afterEach(cleanup);
 
 function renderBar({ disabled = false, onSend = vi.fn() } = {}) {
-  const inputRef = createRef<HTMLInputElement>();
+  const inputRef = createRef<HTMLTextAreaElement>();
   const view = render(<PromptBar disabled={disabled} onSend={onSend} inputRef={inputRef} />);
-  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Scrivi un messaggio" });
+  const input = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Scrivi un messaggio" });
   const form = input.closest("form") as HTMLFormElement;
   return { ...view, input, form, onSend, inputRef };
 }
 
-function sendText(input: HTMLInputElement, form: HTMLFormElement, text: string) {
+function sendText(input: HTMLTextAreaElement, text: string) {
   fireEvent.change(input, { target: { value: text } });
-  fireEvent.submit(form);
+  fireEvent.click(screen.getByRole("button", { name: "invia" }));
 }
 
-function press(input: HTMLInputElement, key: "ArrowUp" | "ArrowDown") {
+function press(input: HTMLTextAreaElement, key: "ArrowUp" | "ArrowDown") {
   fireEvent.keyDown(input, { key });
   return input.value;
 }
@@ -29,6 +29,13 @@ test("renders a text box that accepts typing", () => {
   fireEvent.change(input, { target: { value: "x al quadrato" } });
 
   expect(input.value).toBe("x al quadrato");
+});
+
+test("renders a text box one line high", () => {
+  const { input } = renderBar();
+
+  expect(input.tagName).toBe("TEXTAREA");
+  expect(input.rows).toBe(1);
 });
 
 test("renders the status, model, preview and send buttons", () => {
@@ -46,7 +53,7 @@ test("only the send button submits the form", () => {
     .getAllByRole<HTMLButtonElement>("button")
     .map((button) => [button.textContent, button.type]);
 
-  expect(types.filter(([, type]) => type === "submit")).toEqual([["invia ↵", "submit"]]);
+  expect(types.filter(([, type]) => type === "submit")).toEqual([["invia", "submit"]]);
 });
 
 test("does not reload the page when the form is submitted", () => {
@@ -54,15 +61,6 @@ test("does not reload the page when the form is submitted", () => {
 
   // fireEvent returns false when the default browser action was prevented
   expect(fireEvent.submit(form)).toBe(false);
-});
-
-test("sends the text and empties the box when the form is submitted", () => {
-  const { input, form, onSend } = renderBar();
-
-  sendText(input, form, "ciao");
-
-  expect(onSend).toHaveBeenCalledExactlyOnceWith("ciao");
-  expect(input.value).toBe("");
 });
 
 test("sends the text and empties the box when the send button is clicked", () => {
@@ -76,21 +74,39 @@ test("sends the text and empties the box when the send button is clicked", () =>
 });
 
 test("trims the spaces around the text before sending it", () => {
-  const { input, form, onSend } = renderBar();
+  const { input, onSend } = renderBar();
 
-  sendText(input, form, "  ciao  ");
+  sendText(input, "  ciao  ");
 
   expect(onSend).toHaveBeenCalledExactlyOnceWith("ciao");
 });
 
 test("does not send an empty text or one made only of spaces", () => {
-  const { input, form, onSend } = renderBar();
+  const { input, onSend } = renderBar();
 
-  sendText(input, form, "");
-  sendText(input, form, "   ");
+  sendText(input, "");
+  sendText(input, "   ");
 
   expect(onSend).not.toHaveBeenCalled();
   expect(input.value).toBe("   ");
+});
+
+test("does not send on Enter and leaves the key to the browser", () => {
+  const { input, onSend } = renderBar();
+  fireEvent.change(input, { target: { value: "ciao" } });
+
+  expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(true);
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+test("keeps the line breaks inside the text and trims those around it", () => {
+  const { input, onSend } = renderBar();
+
+  sendText(input, "uno\ndue");
+  sendText(input, "\n ciao \n");
+  sendText(input, "\n  \n");
+
+  expect(onSend.mock.calls).toEqual([["uno\ndue"], ["ciao"]]);
 });
 
 test("disables the text box and sends nothing while disabled", () => {
@@ -125,9 +141,9 @@ test("puts the cursor back in the text box after sending with the send button", 
 });
 
 test("recalls the sent texts with the up and down arrows", () => {
-  const { input, form } = renderBar();
+  const { input } = renderBar();
   for (const text of ["uno", "/help", "due"]) {
-    sendText(input, form, text);
+    sendText(input, text);
   }
 
   const up = [1, 2, 3, 4].map(() => press(input, "ArrowUp"));
@@ -154,29 +170,38 @@ test("empties the box on arrow down when already at the end", () => {
 });
 
 test("replaces the typed text with the last sent one on arrow up", () => {
-  const { input, form } = renderBar();
-  sendText(input, form, "uno");
+  const { input } = renderBar();
+  sendText(input, "uno");
 
   fireEvent.change(input, { target: { value: "bozza" } });
 
   expect(press(input, "ArrowUp")).toBe("uno");
 });
 
+test("recalls the previous text on arrow up from a text of several lines", () => {
+  const { input } = renderBar();
+  sendText(input, "uno");
+
+  fireEvent.change(input, { target: { value: "riga 1\nriga 2" } });
+
+  expect(press(input, "ArrowUp")).toBe("uno");
+});
+
 test("recalls the last sent text after sending a recalled one", () => {
-  const { input, form } = renderBar();
-  sendText(input, form, "uno");
-  sendText(input, form, "due");
+  const { input } = renderBar();
+  sendText(input, "uno");
+  sendText(input, "due");
   press(input, "ArrowUp");
   press(input, "ArrowUp");
 
-  sendText(input, form, "tre");
+  sendText(input, "tre");
 
   expect(press(input, "ArrowUp")).toBe("tre");
 });
 
 test("leaves other keys alone", () => {
-  const { input, form } = renderBar();
-  sendText(input, form, "uno");
+  const { input } = renderBar();
+  sendText(input, "uno");
   fireEvent.change(input, { target: { value: "bozza" } });
 
   expect(fireEvent.keyDown(input, { key: "ArrowLeft" })).toBe(true);
@@ -193,4 +218,13 @@ test("the status, model and preview buttons neither send nor change the text box
 
   expect(onSend).not.toHaveBeenCalled();
   expect(input.value).toBe("ciao");
+});
+
+test("grows the text box to the height of its text", () => {
+  const { input } = renderBar();
+  Object.defineProperty(input, "scrollHeight", { configurable: true, value: 120 });
+
+  fireEvent.change(input, { target: { value: "riga 1\nriga 2\nriga 3" } });
+
+  expect(input.style.height).toBe("120px");
 });

@@ -4,6 +4,7 @@ import {
   type RefObject,
   useEffect,
   useId,
+  useLayoutEffect,
   useState,
 } from "react";
 import { EMPTY_HISTORY, next, previous, record, shown } from "./inputHistory";
@@ -16,7 +17,7 @@ export function PromptBar({
 }: {
   disabled: boolean;
   onSend: (text: string) => void;
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
   const inputId = useId();
   const [value, setValue] = useState("");
@@ -27,6 +28,14 @@ export function PromptBar({
       inputRef.current?.focus();
     }
   }, [disabled, inputRef]);
+
+  useLayoutEffect(() => {
+    const box = inputRef.current;
+    if (box) {
+      box.style.height = "auto";
+      box.style.height = `${box.scrollHeight}px`;
+    }
+  });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +52,7 @@ export function PromptBar({
     inputRef.current?.focus();
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "ArrowUp") {
       const recalled = previous(history);
       if (recalled === null) {
@@ -64,10 +73,10 @@ export function PromptBar({
     <form className="prompt-bar" onSubmit={handleSubmit}>
       <div className="prompt-line">
         <label htmlFor={inputId}>❯</label>
-        <input
+        <textarea
           ref={inputRef}
           id={inputId}
-          type="text"
+          rows={1}
           aria-label="Scrivi un messaggio"
           autoCapitalize="off"
           autoComplete="off"
@@ -86,7 +95,7 @@ export function PromptBar({
         <div className="prompt-actions-end">
           <button type="button">anteprima</button>
           <button type="submit" className="prompt-send">
-            invia<span aria-hidden="true"> ↵</span>
+            invia
           </button>
         </div>
       </div>

@@ -44,6 +44,6 @@ test("renders the prompt bar inside the chat", () => {
 test("disables the text box until the greeting is written", () => {
   render(<App />);
 
-  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Scrivi un messaggio" });
+  const input = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Scrivi un messaggio" });
   expect(input.disabled).toBe(true);
 });

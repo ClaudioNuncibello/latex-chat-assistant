@@ -6,7 +6,7 @@ import { useChat } from "./useChat";
 
 export function App() {
   const { lines, busy, send } = useChat();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   return (
     <main className="app">

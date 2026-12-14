@@ -35,6 +35,13 @@ test("an unknown command names only its first word", () => {
   });
 });
 
+test("an unknown command word also ends at a line break", () => {
+  expect(reply("/ciao\nx")).toEqual({
+    kind: "system",
+    lines: ["comando sconosciuto: /ciao  (prova /help)"],
+  });
+});
+
 test("commands match exactly, case included", () => {
   expect(reply("/HELP")).toEqual({
     kind: "system",

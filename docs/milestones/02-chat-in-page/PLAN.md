@@ -526,7 +526,7 @@ e si invia solo con «invia» (passo 11).
       vuota. → passi 1, 3, 4, 5, 6, 11
 - [ ] AC-4 Premuto «invia» la pagina non si ricarica; il pulsante mostra `invia`, senza `↵`.
       → passi 5, 6, 11
-- [ ] AC-5 Inviare un testo vuoto o di soli spazi e a capo non aggiunge righe; `  ciao  ` compare
+- [x] AC-5 Inviare un testo vuoto o di soli spazi e a capo non aggiunge righe; `  ciao  ` compare
       come `❯ ciao`. → passi 5, 11
 - [ ] AC-6 Mentre la riga del bot si scrive, la casella è disattivata e «invia» non manda nulla.
       → passi 3, 5, 6
@@ -537,7 +537,7 @@ e si invia solo con «invia» (passo 11).
 - [ ] AC-8 `/clear` lascia lo storico vuoto, senza la riga `/clear` e senza saluto. → passi 3, 6
 - [ ] AC-9 `/ciao a tutti` mostra la riga dell'utente e
       `comando sconosciuto: /ciao  (prova /help)`, senza la risposta finta. → passi 1, 3, 6
-- [ ] AC-10 Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una
+- [x] AC-10 Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una
       quarta volta resta `uno`; freccia giù tre volte mostra `/help`, `due`, poi la casella vuota.
       Con un testo di più righe nella casella, freccia su richiama comunque il messaggio
       precedente. → passi 2, 5, 11
@@ -645,7 +645,7 @@ qui sotto è un commit su quel branch.
   - *Satisfies* AC-16, AC-18
   - *Commit* `feat(web): cap chat lines at 60% of the log width`
 
-- [ ] **1.9 Rendere la casella a più righe e inviare solo con «invia»** — passo 11
+- [x] **1.9 Rendere la casella a più righe e inviare solo con «invia»** — passo 11
   - *Done when* i test del passo 11 in `test_chat.ts`, `test_PromptBar.tsx` e `test_App.tsx`
     passano insieme agli altri; da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e
     `npm run build` passano; nella pagina del *Try it* Invio va a capo, si invia solo con «invia»

@@ -35,7 +35,10 @@ export function reply(text: string): Reply {
     return { kind: "clear" };
   }
   if (text.startsWith("/")) {
-    return { kind: "system", lines: [`comando sconosciuto: ${text.split(" ")[0]}  (prova /help)`] };
+    return {
+      kind: "system",
+      lines: [`comando sconosciuto: ${text.split(/\s/)[0]}  (prova /help)`],
+    };
   }
   return { kind: "bot", text: DEMO_REPLY };
 }
