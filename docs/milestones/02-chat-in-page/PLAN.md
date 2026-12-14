@@ -7,7 +7,9 @@ loader, invio con Invio o «invia», risposta finta scritta lettera per lettera,
 `/clear` e comando sconosciuto, frecce su e giù, clic che mette il cursore nella casella. Nascono
 quattro moduli in `web/src/` (`chat.ts`, `inputHistory.ts`, `useChat.ts`, `ChatLog.tsx` con
 `ChatLog.css`), cambiano `PromptBar.tsx`, `PromptBar.css` e `App.tsx`, ognuno con i suoi unit test
-in `web/tests/unit/`.
+in `web/tests/unit/`. Dopo il task 1.5 i requisiti 1, 13 e 14 sono cambiati: `/help` e il comando
+sconosciuto si scrivono lettera per lettera (passo 8) e le righe dell'utente stanno a destra
+(passo 9).
 
 ## Conventions and overrides
 
@@ -15,7 +17,8 @@ in `web/tests/unit/`.
 
 - **Base del piano.** Citazioni verificate al commit `39fdeab` (branch `m02-chat-in-page`, albero
   pulito), il 2026-12-14. A quel commit, da `web/`, `npm run check`, `npm run test` (11 test,
-  coverage 100%), `npm run typecheck` e `npm run build` passano.
+  coverage 100%), `npm run typecheck` e `npm run build` passano. I passi 8 e 9 sono verificati al
+  commit `51612fb` (branch `m02-t1-working-chat`, task 1.5 compreso): lì 54 test passano.
 - **Solo `web`.** Nessun file fuori da `web/` cambia, tranne questo piano e `DECISIONS.md`.
   `ARCHITECTURE.md` («`web`», «Stato oggi») si aggiorna nella fase Learn, non qui.
 - **Branch e commit.** Ogni task ha il suo branch `m02-tK-slug`, creato dal branch della milestone
@@ -346,14 +349,15 @@ in `web/tests/unit/`.
       invio non aggiunge righe; a fine riga la casella è attiva e ha il cursore;
     - lo stesso con clic su «invia», e `fireEvent.submit` restituisce `false` (la pagina non si
       ricarica);
-    - `/help`, `/ciao a tutti` e `/clear` dalla pagina: righe attese come al passo 3; dopo `/clear`
-      lo storico è vuoto e freccia su mostra `/clear`, poi i messaggi inviati prima;
+    - `/help`, `/ciao a tutti` e `/clear` dalla pagina: righe attese come ai passi 3 e 8 (dopo
+      `/help` e il comando sconosciuto si fanno finire i timer); dopo `/clear` lo storico è vuoto
+      e freccia su mostra `/clear`, poi i messaggi inviati prima;
     - clic su un punto vuoto dello storico: la casella ha il cursore; con una selezione finta non
       vuota non lo riceve; con la casella disattivata (prima del saluto) non lo riceve; un clic su
       «stato» lascia il cursore sul pulsante (prima si fa `focus()` sul pulsante, poi il clic);
     - nessuna rete: con `vi.stubGlobal("fetch", vi.fn())`, dopo saluto, `ciao`, `/help`, `/clear`
       e frecce, `fetch` non è mai chiamata (requisito 12).
-- **Depends on.** 5
+- **Depends on.** 5, 8, 9
 
 ### 7. Controllare la pagina nel browser
 
@@ -365,12 +369,61 @@ in `web/tests/unit/`.
   `http://127.0.0.1:8080`. Controllare, come chiede `AGENTS.md` («Animazioni»): il loader compare
   e sparisce (circa 5 secondi); la mascotte si muove; la console non ha errori; alla fine del
   loader il saluto si scrive lettera per lettera e poi la casella ha il cursore. Poi: `ciao` con il
-  tasto Invio vero; «invia»; `/help`, `/clear`, `/ciao a tutti`; frecce su e giù; un testo lungo
-  senza spazi va a capo; lo storico scorre in fondo; clic su un punto vuoto e clic che termina una
-  selezione; la scheda Network non mostra richieste dopo il caricamento. Infine con «Riduci
-  movimento» acceso nel sistema: il loader mostra il nome fermo per meno di un secondo, la mascotte
-  sta ferma, saluto e risposta compaiono interi.
-- **Depends on.** 6
+  tasto Invio vero; «invia»; `/help`, `/clear`, `/ciao a tutti` (`/help` e il comando sconosciuto
+  si scrivono lettera per lettera, con la casella disattivata); le righe dell'utente stanno a
+  destra, quelle del bot e di sistema a sinistra; frecce su e giù; un testo lungo senza spazi va a
+  capo, anche in una riga dell'utente; lo storico scorre in fondo; clic su un punto vuoto e clic
+  che termina una selezione; la scheda Network non mostra richieste dopo il caricamento. Infine con
+  «Riduci movimento» acceso nel sistema: il loader mostra il nome fermo per meno di un secondo, la
+  mascotte sta ferma, saluto, risposta e righe dei comandi compaiono intere.
+- **Depends on.** 6, 8, 9
+
+### 8. Scrivere lettera per lettera anche le righe dei comandi
+
+- **What.** Far scrivere lettera per lettera le righe di `/help` e del comando sconosciuto, con la
+  casella disattivata intanto (requisiti 11, 13, 14 aggiornati).
+- **Where.** `web/src/useChat.ts`, `web/src/chat.ts`, `web/tests/unit/test_useChat.ts`.
+- **How.**
+  - In `send`, il caso `system` (passo 3) diventa come il caso `bot`: aggiunge la riga `user`,
+    `setBusy(true)`, scrive ogni riga di `answer.lines` come riga `sys` con
+    `await typeLine("sys", line)`, una dopo l'altra, poi `setBusy(false)`. `typeLine` gestisce già
+    «Riduci movimento». Il caso `clear` non cambia: nessuna scrittura, la casella non si
+    disattiva.
+  - `chat.ts`, tipo `Reply`: il commento del caso `system` (`// shown at once, as system lines`)
+    oggi è falso; diventa `// typed letter by letter, as system lines`.
+  - `PromptBar` non cambia: dopo l'invio di `/help` la casella si disattiva e il suo `useEffect`
+    le rimette il cursore quando si riattiva, come dopo la riga del bot.
+  - Test in `test_useChat.ts`, con timer finti e `matchMedia` sostituito (Conventions, «Test»):
+    - il test `/help shows the help lines at once, with no bot line` diventa: subito dopo
+      `send("/help")` ci sono la riga `user` `/help` e una riga `sys` con la sola prima lettera
+      (`s`), e `busy` è `true`; a timer finiti, la riga `user` e le quattro righe `sys` di `HELP`
+      esatte, `busy` `false`, nessuna riga `bot`;
+    - lo stesso per `an unknown command shows its error line, with no bot line`: prima lettera
+      `c`, poi `comando sconosciuto: /ciao  (prova /help)`;
+    - nuovo: con «Riduci movimento» (`matches: true`) le righe di `/help` compaiono intere senza
+      far avanzare i timer;
+    - `/clear empties the log without its own line`: tra `send("/help")` e `send("/clear")` si
+      fanno finire i timer con `await act(() => vi.runAllTimersAsync())`. Senza, `/clear`
+      arriverebbe a metà scrittura e le righe di aiuto restanti verrebbero aggiunte dopo lo
+      svuotamento; nella pagina non succede perché la casella è disattivata.
+- **Depends on.** 3
+
+### 9. Mettere le righe dell'utente a destra
+
+- **What.** Allineare a destra le righe dell'utente; bot e sistema restano a sinistra (requisito 1
+  aggiornato).
+- **Where.** `web/src/ChatLog.css`.
+- **How.**
+  - In `.chat-line.user` (passo 4) si aggiunge `text-align: right;`. Il prefisso `❯ ` (`::before`)
+    resta, e va a destra con il testo; nessun riquadro. `white-space: pre-wrap` e
+    `word-break: break-word` restano, quindi una riga lunga va a capo e ogni sua riga è allineata
+    a destra.
+  - Nessun unit test nuovo: nei test Vitest il CSS dei componenti non si applica (verificato:
+    `getComputedStyle` di una `.chat-line` dà `white-space: normal` e il documento non ha tag
+    `style`). Che `ChatLog` dia la classe `chat-line user` alle righe dell'utente lo controlla già
+    `test_ChatLog.tsx`. L'allineamento si controlla nel browser al passo 7 e nel *Try it* del
+    gruppo 1.
+- **Depends on.** 4
 
 ## Acceptance criteria
 
@@ -380,8 +433,9 @@ in `web/tests/unit/`.
       `prova: "integrale da 0 a infinito di x al quadrato dx"   (/help per i comandi)`), una sola
       volta; prima della fine del saluto la casella è disattivata, dopo è attiva e ha il cursore.
       → passi 1, 3, 5, 6
-- [x] AC-2 Con il movimento attivo, il saluto e la riga del bot compaiono una lettera alla volta;
-      con «Riduci movimento» acceso compaiono subito interi. → passo 3
+- [ ] AC-2 Con il movimento attivo, il saluto, la riga del bot, le righe di `/help` e la riga del
+      comando sconosciuto compaiono una lettera alla volta, e intanto la casella è disattivata;
+      con «Riduci movimento» acceso compaiono subito intere. → passi 3, 8
 - [ ] AC-3 Scritto `ciao` e premuto Invio, lo storico mostra `❯ ciao` e poi
       `λ per ora è solo una demo: la conversione in LaTeX non è ancora collegata.`; la casella è
       vuota. → passi 1, 3, 4, 5, 6 (il tasto Invio vero si prova al passo 7)
@@ -419,6 +473,9 @@ in `web/tests/unit/`.
 - [ ] AC-17 Controllo nel browser secondo `AGENTS.md`, «Animazioni»: il loader compare e sparisce,
       la mascotte si muove, la console non ha errori, e il saluto compare alla fine del loader.
       → passo 7 (manual — leave unticked, report as pending)
+- [ ] AC-18 Le righe dell'utente stanno sul lato destro dello storico, quelle del bot e di sistema
+      sul lato sinistro. → passi 9, 7 (manual — leave unticked, report as pending: il CSS non si
+      applica nei unit test)
 
 ## Decisions log
 
@@ -436,8 +493,10 @@ qui sotto è un commit su quel branch.
 - *Depends on* nothing
 - *Try it* dalla radice, `docker build -t latex-chat-web web` e
   `docker run --rm --name latex-chat-web -p 127.0.0.1:8080:8080 latex-chat-web`; aprire
-  `http://127.0.0.1:8080`, aspettare il saluto alla fine del loader, poi inviare `ciao`, `/help`,
-  `/ciao a tutti`, `/clear` e usare le frecce su e giù.
+  `http://127.0.0.1:8080` (oppure `docker compose up --build`, stessa pagina), aspettare il saluto
+  alla fine del loader, poi inviare `ciao`, `/help`, `/ciao a tutti`, `/clear` e usare le frecce
+  su e giù. `/help` e il comando sconosciuto si scrivono lettera per lettera; le righe dell'utente
+  stanno a destra.
 
 - [x] **1.1 Scrivere i testi e la scelta della risposta** — passo 1
   - *Done when* `test_chat.ts` copre i casi del passo 1; da `web/`, `npm run check`,
@@ -470,6 +529,19 @@ qui sotto è un commit su quel branch.
     `npm run build` passano; la pagina del *Try it* mostra saluto, risposta, comandi e frecce.
   - *Satisfies* AC-1, AC-3, AC-4, AC-5, AC-6, AC-10, AC-11, AC-12, AC-15, AC-16
   - *Commit* `feat(web): wire prompt bar to chat and input history`
+
+- [ ] **1.6 Scrivere lettera per lettera anche le righe dei comandi** — passo 8
+  - *Done when* i test di `test_useChat.ts` del passo 8 passano insieme agli altri; da `web/`,
+    `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-2, AC-7, AC-9, AC-15, AC-16
+  - *Commit* `feat(web): type command replies letter by letter`
+
+- [ ] **1.7 Mettere le righe dell'utente a destra** — passo 9
+  - *Done when* da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e
+    `npm run build` passano; nella pagina del *Try it* le righe dell'utente stanno a destra e
+    quelle del bot e di sistema a sinistra (controllo dell'utente).
+  - *Satisfies* AC-16, AC-18
+  - *Commit* `feat(web): align user lines to the right`
 
 ### Group 2 — Il clic sull'area della chat e la verifica completa
 
