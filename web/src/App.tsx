@@ -9,9 +9,6 @@ export function App() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   function focusTextBox(event: MouseEvent<HTMLElement>) {
-    if (busy) {
-      return;
-    }
     if (event.target instanceof Element && event.target.closest("button")) {
       return;
     }

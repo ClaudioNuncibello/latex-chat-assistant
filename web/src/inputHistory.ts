@@ -17,11 +17,11 @@ export function previous(history: InputHistory): InputHistory | null {
   return { entries: history.entries, index: history.index - 1 };
 }
 
-export function next(history: InputHistory): InputHistory {
-  return {
-    entries: history.entries,
-    index: Math.min(history.entries.length, history.index + 1),
-  };
+export function next(history: InputHistory): InputHistory | null {
+  if (history.index === history.entries.length) {
+    return null;
+  }
+  return { entries: history.entries, index: history.index + 1 };
 }
 
 export function shown(history: InputHistory): string {

@@ -161,12 +161,21 @@ test("keeps the typed text on arrow up when nothing was sent", () => {
   expect(press(input, "ArrowUp")).toBe("bozza");
 });
 
-test("empties the box on arrow down when already at the end", () => {
+test("keeps the typed text on arrow down when nothing was sent", () => {
   const { input } = renderBar();
-
   fireEvent.change(input, { target: { value: "bozza" } });
 
-  expect(press(input, "ArrowDown")).toBe("");
+  expect(fireEvent.keyDown(input, { key: "ArrowDown" })).toBe(true);
+  expect(input.value).toBe("bozza");
+});
+
+test("keeps the typed text on arrow down when nothing is recalled", () => {
+  const { input } = renderBar();
+  sendText(input, "uno");
+  fireEvent.change(input, { target: { value: "bozza" } });
+
+  expect(fireEvent.keyDown(input, { key: "ArrowDown" })).toBe(true);
+  expect(input.value).toBe("bozza");
 });
 
 test("replaces the typed text with the last sent one on arrow up", () => {
@@ -178,13 +187,51 @@ test("replaces the typed text with the last sent one on arrow up", () => {
   expect(press(input, "ArrowUp")).toBe("uno");
 });
 
-test("recalls the previous text on arrow up from a text of several lines", () => {
+test("keeps a text of several lines on arrow up when the caret is not on the first line", () => {
   const { input } = renderBar();
   sendText(input, "uno");
-
   fireEvent.change(input, { target: { value: "riga 1\nriga 2" } });
+  input.setSelectionRange(8, 8);
 
-  expect(press(input, "ArrowUp")).toBe("uno");
+  expect(fireEvent.keyDown(input, { key: "ArrowUp" })).toBe(true);
+  expect(input.value).toBe("riga 1\nriga 2");
+});
+
+test("recalls the previous text on arrow up when the caret is on the first line", () => {
+  const { input } = renderBar();
+  sendText(input, "uno");
+  fireEvent.change(input, { target: { value: "riga 1\nriga 2" } });
+  input.setSelectionRange(3, 3);
+
+  expect(fireEvent.keyDown(input, { key: "ArrowUp" })).toBe(false);
+  expect(input.value).toBe("uno");
+});
+
+test("walks a recalled text of several lines before moving to the next message", () => {
+  const { input } = renderBar();
+  sendText(input, "riga 1\nriga 2");
+  press(input, "ArrowUp");
+
+  input.setSelectionRange(2, 2);
+  expect(fireEvent.keyDown(input, { key: "ArrowDown" })).toBe(true);
+  expect(input.value).toBe("riga 1\nriga 2");
+
+  input.setSelectionRange(9, 9);
+  expect(fireEvent.keyDown(input, { key: "ArrowDown" })).toBe(false);
+  expect(input.value).toBe("");
+});
+
+test("recalls nothing with the arrows during IME composition", () => {
+  const { input } = renderBar();
+  sendText(input, "uno");
+  press(input, "ArrowUp");
+
+  expect(fireEvent.keyDown(input, { key: "ArrowDown", isComposing: true })).toBe(true);
+  expect(input.value).toBe("uno");
+
+  fireEvent.change(input, { target: { value: "bozza" } });
+  expect(fireEvent.keyDown(input, { key: "ArrowUp", isComposing: true })).toBe(true);
+  expect(input.value).toBe("bozza");
 });
 
 test("recalls the last sent text after sending a recalled one", () => {

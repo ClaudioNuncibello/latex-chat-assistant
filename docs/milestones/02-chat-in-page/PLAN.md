@@ -79,12 +79,16 @@ e si invia solo con «invia» (passo 11).
    - **Perché:** decisione dell'utente. Il requisito 20 vuole «stato», «modello: locale» e
      «anteprima» senza effetto, e chi usa la tastiera non deve trovarsi spostato nella casella;
      «invia» rimette comunque il cursore nella casella dopo l'invio (requisito 11).
-2. **Freccia su senza un messaggio precedente.** Il requisito 19 non dice cosa fa freccia su quando
-   non c'è un messaggio precedente.
+2. **Frecce senza un messaggio da richiamare.** Il requisito 19 non dice cosa fanno le frecce
+   quando non c'è un messaggio da richiamare.
    - **La scelta del piano:** se non è stato inviato nulla, o se la casella mostra già il primo
-     messaggio, freccia su non fa nulla: la casella resta com'è, anche con un testo scritto. Freccia
-     giù quando la casella è già in fondo la svuota, anche senza messaggi inviati.
-   - **Perché:** decisione dell'utente, come nel mockup (`docs/skeleton/chat-mockup.html:657-660`).
+     messaggio, freccia su non fa nulla: la casella resta com'è, anche con un testo scritto.
+     Freccia giù quando nessun messaggio è richiamato (la casella è «in fondo») non fa nulla, anche
+     senza messaggi inviati; richiama il successivo, o svuota la casella dopo l'ultimo, solo se un
+     messaggio è richiamato. Quando non richiamano nulla le frecce non chiamano `preventDefault()`:
+     il browser sposta il cursore.
+   - **Perché:** decisione dell'utente (nel Consolidate, per freccia giù). Freccia su senza
+     messaggio precedente è come nel mockup (`docs/skeleton/chat-mockup.html:657-660`).
 3. **Regola di Biome spenta su una riga.** Il gestore del clic sulla sezione della chat fa fallire
    `npm run check` con `lint/a11y/useKeyWithClickEvents` (verificato).
    - **La scelta del piano:** un commento di soppressione solo su quel gestore, con il motivo; la
@@ -162,12 +166,13 @@ e si invia solo con «invia» (passo 11).
     (`entries.length` dopo l'aggiunta);
   - `previous(history)`: `null` se `index === 0` (niente da richiamare: la casella resta com'è),
     altrimenti lo storico con `index - 1`;
-  - `next(history)`: lo storico con `index` uguale a `Math.min(entries.length, index + 1)`;
+  - `next(history)`: `null` se `index === entries.length` (nessun messaggio richiamato: la casella
+    resta com'è), altrimenti lo storico con `index + 1`;
   - `shown(history)`: `entries[index] ?? ""`, il testo da mettere nella casella.
 
   Test: con `uno`, `/help`, `due` registrati, `previous` tre volte dà `due`, `/help`, `uno` e la
-  quarta volta `null`; poi `next` tre volte dà `/help`, `due`, `""`; `next` già in fondo resta in
-  fondo e dà `""`; `previous` dello storico vuoto è `null`; `next` dello storico vuoto dà `""`;
+  quarta volta `null`; poi `next` tre volte dà `/help`, `due`, `""`; `next` già in fondo dà `null`;
+  `previous` dello storico vuoto è `null`; `next` dello storico vuoto dà `null`;
   dopo un `record` fatto con `index` a metà, `previous` dà l'ultimo testo registrato.
 - **Snippet.**
 
@@ -296,7 +301,8 @@ e si invia solo con «invia» (passo 11).
   - `onKeyDown` della casella, con `previous`, `next`, `shown` di `./inputHistory` (passo 2):
     - `ArrowUp`: `p = previous(history)`; se `null` non fa nulla (Override 2); altrimenti
       `preventDefault()`, `setHistory(p)`, `setValue(shown(p))`;
-    - `ArrowDown`: `n = next(history)`, `preventDefault()`, `setHistory(n)`, `setValue(shown(n))`;
+    - `ArrowDown`: `n = next(history)`; se `null` non fa nulla (Override 2); altrimenti
+      `preventDefault()`, `setHistory(n)`, `setValue(shown(n))`;
     - gli altri tasti non si toccano. Scrivere nella casella non sposta la posizione nello storico.
   - Un `useEffect` con dipendenze `[disabled, inputRef]` mette il cursore nella casella quando
     `disabled` è falso (requisiti 6, 11: dopo il saluto e dopo la riga del bot).
@@ -321,9 +327,9 @@ e si invia solo con «invia» (passo 11).
       (`document.activeElement`); dopo un invio con «invia» il cursore è nella casella;
     - frecce: inviati `uno`, `/help`, `due`, freccia su tre volte mostra `due`, `/help`, `uno`, la
       quarta resta `uno`; freccia giù tre volte mostra `/help`, `due`, poi vuoto;
-    - freccia su senza nulla inviato lascia il testo scritto; freccia giù in fondo svuota la
-      casella; un testo scritto si perde premendo freccia su; dopo un invio, freccia su mostra
-      l'ultimo testo inviato;
+    - freccia su senza nulla inviato lascia il testo scritto; freccia giù senza un messaggio
+      richiamato lascia la casella com'è; un testo scritto si perde quando freccia su richiama;
+      dopo un invio, freccia su mostra l'ultimo testo inviato;
     - un clic su «stato», «modello: locale», «anteprima» non chiama `onSend` e non cambia la
       casella.
     Le frecce si premono con `fireEvent.keyDown(input, { key: "ArrowUp" })`.
@@ -472,8 +478,11 @@ e si invia solo con «invia» (passo 11).
     Invio inviasse il form, il passo torna al Plan.
   - **Spazi e a capo.** `handleSubmit` non cambia: `value.trim()` toglie già spazi e a capo ai due
     lati, e quelli in mezzo restano (requisito 8).
-  - **Frecce.** `handleKeyDown` non cambia: freccia su e giù richiamano i messaggi anche con un
-    testo di più righe (requisito 19).
+  - **Frecce.** `handleKeyDown` guarda dove sta il cursore (requisito 19, «riga» = riga del testo
+    separata da `\n`): freccia su richiama solo se non c'è un `\n` prima di `selectionStart`,
+    freccia giù solo se non c'è un `\n` dopo `selectionEnd`; durante la composizione IME
+    (`event.nativeEvent.isComposing`) nessuna delle due richiama. Se non richiamano, niente
+    `preventDefault()` e niente cambio di stato: il browser sposta il cursore.
   - **Altezza.** Un `useLayoutEffect` **senza** array di dipendenze, come in `ChatLog` (passo 4),
     adatta l'altezza al testo a ogni render: `const box = inputRef.current;` e, se c'è,
     `box.style.height = "auto"` e poi `` box.style.height = `${box.scrollHeight}px` ``. Il
@@ -504,7 +513,11 @@ e si invia solo con «invia» (passo 11).
         e `onSend` non è chiamata;
       - `"uno\ndue"` arriva a `onSend` così com'è; `"\n ciao \n"` arriva come `ciao`;
         `"\n  \n"` non chiama `onSend`;
-      - inviato `uno`, con `"riga 1\nriga 2"` nella casella, freccia su mostra `uno`;
+      - inviato `uno`, con `"riga 1\nriga 2"` nella casella, freccia su con il cursore sulla
+        seconda riga lascia il testo e con il cursore sulla prima mostra `uno`; freccia giù con
+        il cursore sulla prima riga di un messaggio richiamato di più righe lo lascia, e sull'ultima
+        richiama il successivo; durante la composizione le frecce non richiamano nulla; quando non
+        richiamano, `fireEvent.keyDown` restituisce `true`;
       - definito `scrollHeight` della casella a 120 (Conventions, «Scorrimento»), un
         `fireEvent.change` porta `input.style.height` a `"120px"`.
     - `test_App.tsx`: `HTMLInputElement` diventa `HTMLTextAreaElement` (riga 47).
@@ -539,8 +552,10 @@ e si invia solo con «invia» (passo 11).
       `comando sconosciuto: /ciao  (prova /help)`, senza la risposta finta. → passi 1, 3, 6
 - [x] AC-10 Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una
       quarta volta resta `uno`; freccia giù tre volte mostra `/help`, `due`, poi la casella vuota.
-      Con un testo di più righe nella casella, freccia su richiama comunque il messaggio
-      precedente. → passi 2, 5, 11
+      Con un testo di più righe nella casella, freccia su richiama il messaggio precedente solo con
+      il cursore sulla prima riga; freccia giù non cambia la casella se nessun messaggio è
+      richiamato, e in un messaggio richiamato di più righe richiama il successivo solo con il
+      cursore sull'ultima riga. → passi 2, 5, 11
 - [x] AC-11 Dopo `/clear`, freccia su mostra `/clear`, e poi i messaggi inviati prima. → passi 5, 6
 - [x] AC-12 «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella.
       → passi 5, 6

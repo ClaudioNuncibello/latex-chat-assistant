@@ -132,14 +132,17 @@ Letti al commit `8e49743`, il 2026-12-14; il codice può essere cambiato da allo
 
 18. Ogni testo inviato, comandi compresi, entra nello storico delle frecce così come è stato
     inviato (requisito 8). (Roadmap, Grilling)
-19. Nella casella di testo, **freccia su** mette nella casella il messaggio precedente a quello
-    mostrato; arrivata al primo, resta lì. **Freccia giù** mette il messaggio successivo; dopo
-    l'ultimo la casella si svuota. Dopo ogni invio si riparte dal fondo: la prima freccia su mostra
-    l'ultimo messaggio inviato. Un testo scritto e non inviato si perde premendo una freccia. Le
-    frecce richiamano i messaggi anche quando il testo nella casella ha più righe: per spostarsi
-    tra le righe si usa il mouse. (Decisione dell'utente dopo il task 1.7) Lo storico delle frecce
-    dura finché la pagina resta aperta e sopravvive a `/clear`. (Roadmap,
-    Grilling)
+19. Nella casella di testo, **freccia su** con il cursore sulla prima riga mette nella casella il
+    messaggio precedente a quello mostrato; arrivata al primo, resta lì. **Freccia giù** con il
+    cursore sull'ultima riga, mentre la casella mostra un messaggio richiamato, mette il messaggio
+    successivo; dopo l'ultimo la casella si svuota. «Riga» è una riga del testo separata da un a
+    capo, non una riga andata a capo da sola. In ogni altro caso (cursore su un'altra riga,
+    nessun messaggio richiamato, nessun messaggio precedente, composizione di un carattere con
+    una tastiera IME in corso) la freccia non richiama nulla, la casella resta com'è e il cursore
+    si sposta come in ogni casella di testo. Un testo scritto e non inviato si perde quando una
+    freccia richiama un messaggio. Dopo ogni invio si riparte dal fondo: la prima freccia su
+    mostra l'ultimo messaggio inviato. Lo storico delle frecce dura finché la pagina resta aperta
+    e sopravvive a `/clear`. (Roadmap, Grilling) (decisione dell'utente nel Consolidate)
 
 ### Barra e clic
 
@@ -169,6 +172,7 @@ Letti al commit `8e49743`, il 2026-12-14; il codice può essere cambiato da allo
 | `ROADMAP.md`, m02 | «Invio con il tasto Invio» | requisito 7: si invia solo con «invia»; Invio va a capo | decisione dell'utente dopo il task 1.7, «per non creare disagio» |
 | `ROADMAP.md`, «le milestone della pagina seguono il mockup» | nel mockup la casella ha una riga, Invio invia e il pulsante è `invia ↵` | requisito 7: casella fino a 10 righe, pulsante `invia` | decisione dell'utente dopo il task 1.7 |
 | `ROADMAP.md`, «le milestone della pagina seguono il mockup» | nel mockup le righe usano tutta la larghezza | requisito 1: al massimo il 60% della larghezza | decisione dell'utente dopo il task 1.7: righe più corte si leggono meglio, come nelle chat moderne |
+| `docs/skeleton/chat-mockup.html:657-660` | nel mockup le frecce richiamano sempre i messaggi | requisito 19: solo con il cursore sulla prima riga (su) o sull'ultima (giù) | decisione dell'utente nel Consolidate: la casella ha più righe, e le frecce servono anche a spostarsi tra le righe |
 | `ARCHITECTURE.md`, `web`, «Stato oggi» | storico vuoto; quattro pulsanti senza effetto, «invia» compreso | requisiti 4-21: lo storico risponde, «invia» manda il messaggio | è lo scopo della milestone; Learn aggiorna la sezione |
 
 ## Open questions
@@ -213,7 +217,10 @@ Letti al commit `8e49743`, il 2026-12-14; il codice può essere cambiato da allo
       senza la risposta finta.
 - [ ] Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una quarta
       volta resta `uno`; freccia giù tre volte mostra `/help`, `due`, poi la casella vuota. Con un
-      testo di più righe nella casella, freccia su richiama comunque il messaggio precedente.
+      testo di più righe nella casella, freccia su richiama il messaggio precedente solo con il
+      cursore sulla prima riga; freccia giù non cambia la casella se nessun messaggio è richiamato,
+      e in un messaggio richiamato di più righe richiama il successivo solo con il cursore
+      sull'ultima riga. (Decisione dell'utente nel Consolidate)
 - [ ] Dopo `/clear`, freccia su mostra `/clear`, e poi i messaggi inviati prima.
 - [ ] «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella.
 - [ ] Un clic su un punto vuoto dell'area della chat mette il cursore nella casella; un clic che
