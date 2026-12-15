@@ -16,7 +16,7 @@ compilatore non fanno ancora lavoro vero.
 
 | Componente | Cosa fa | Cosa non fa | Oggi |
 |---|---|---|---|
-| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | pagina statica, che non chiama ancora la pipeline; inoltra `/api/*` alla pipeline |
+| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | chat che risponde con una frase fissa, senza chiamare ancora la pipeline; inoltra `/api/*` alla pipeline |
 | `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | risponde solo a `GET /api/status`, con `{"status": "ok"}` |
 | `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | `POST /compile` restituisce sempre il PDF fisso; `400` per una richiesta malformata |
 | `ollama` | server del modello locale, immagine ufficiale `ollama/ollama`, modelli in un volume | nessun codice nostro | non esiste |
@@ -112,24 +112,39 @@ d'ambiente `COMPILER_URL`, predefinito `http://compiler:8000`.
 
 ### Animazioni
 
-Il codice solo decorativo sta in `web/public/animations/`, separato dal codice React: HTML e
-JavaScript semplice.
+Il codice delle animazioni sta in `web/public/animations/`, separato dal codice React: HTML e
+JavaScript semplice. È solo decorativo, tranne un evento del loader da cui dipende la chat.
 
 - `theme.js`: colori e caratteri, usati dal loader e dalla mascotte.
 - `loader.js`: animazione di caricamento, caricata da `web/index.html`. Copre la pagina all'apertura
-  e poi si rimuove.
+  e poi si rimuove, lanciando su `window` l'evento `asciiloader:done`. La chat lo aspetta per
+  scrivere il saluto e attivare la casella di testo: senza l'evento la casella resta disattivata.
 - `mascot.html` e `mascot.js`: il robottino animato, una pagina a sé che `App.tsx` mostra in un
   `iframe`. Non riceve nulla dalla chat.
 
 ### Stato oggi
 
-La pagina segue il mockup `docs/skeleton/chat-mockup.html`:
+La pagina segue il mockup `docs/skeleton/chat-mockup.html`, con alcune differenze decise in m02
+(`docs/milestones/02-chat-in-page/REQUIREMENTS.md`, «Deviations»). La chat funziona tutta nel
+browser, senza chiamate di rete:
 
-- area della mascotte e area chat con barra del titolo e storico vuoto; sotto gli 800 px di
-  larghezza le due aree stanno una sopra l'altra;
-- all'apertura compare l'animazione di caricamento;
-- in basso una barra con la casella di testo e quattro pulsanti ancora senza effetto: «stato»,
-  «modello: locale», «anteprima», «invia».
+- area della mascotte e area chat con barra del titolo, storico e barra di invio; sotto gli 800 px
+  di larghezza le due aree stanno una sopra l'altra;
+- all'apertura compare l'animazione di caricamento, poi il saluto;
+- a ogni messaggio la chat risponde con la stessa frase fissa. `/help` mostra l'aiuto e `/clear`
+  svuota lo storico, solo se scritti esattamente così; ogni altro testo che inizia con `/` è un
+  comando sconosciuto;
+- saluto e risposte si scrivono lettera per lettera, o compaiono subito interi con «Riduci
+  movimento» acceso nel sistema;
+- nello storico le righe dell'utente stanno a destra, quelle del bot e di sistema a sinistra;
+  ognuna occupa al massimo il 60% della larghezza;
+- la casella di testo cresce fino a 10 righe: il tasto Invio va a capo e si invia solo con «invia».
+  È disattivata dall'apertura alla fine del saluto e mentre la chat risponde;
+- freccia su con il cursore sulla prima riga della casella, e freccia giù con il cursore
+  sull'ultima, richiamano i messaggi inviati; altrove spostano il cursore;
+- un clic sull'area della chat mette il cursore nella casella, tranne sui pulsanti o quando lascia
+  del testo selezionato;
+- «stato», «modello: locale» e «anteprima» sono ancora senza effetto.
 
 ## `pipeline`
 

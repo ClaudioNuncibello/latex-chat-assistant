@@ -83,29 +83,30 @@ Un `HANDOFF.md` nella cartella della fase dice dove si era rimasti: se c'è, si 
 
 ### Il percorso di un task
 
-Un task del `PLAN.md` = un branch = una PR.
+Un gruppo di task del `PLAN.md` = un branch = una PR; ogni task è un commit su quel branch.
 
-1. **Branch** `mNN-tK-slug`, dal branch della milestone, quando il task precedente è entrato.
+1. **Branch** `mNN-gK-slug` (`K` = numero del gruppo), dal branch della milestone, al primo task del
+   gruppo, quando la PR del gruppo precedente è entrata.
 2. **Codice e test** nello stesso task. Una dipendenza nuova si chiede all'utente prima di
    aggiungerla.
 3. **Controlli:** lanciare in locale quelli delle parti toccate finché passano; spuntare il task
    nel `PLAN.md`; ogni deviazione dal piano va in `DECISIONS.md`.
-4. **Pubblicazione:** commit, `git push`, poi ci si ferma. La PR la scrive e la apre l'utente su
-   GitHub; l'agente usa `gh pr create` solo se l'utente lo chiede.
+4. **Pubblicazione:** commit, `git push`, poi ci si ferma. A gruppo finito, la PR la scrive e la apre
+   l'utente su GitHub; l'agente usa `gh pr create` solo se l'utente lo chiede.
 5. **Merge:** lo fa il collega dopo la revisione, in squash (sul branch della milestone resta un
-   commit per task). Il branch del task non si cancella ancora: si cancella con quello della
+   commit per gruppo). Il branch del gruppo non si cancella ancora: si cancella con quello della
    milestone, quando la milestone entra in `main`.
 
 ### Branch, commit e PR
 
 | Branch | Nasce da | Entra in |
 |---|---|---|
-| milestone `mNN-slug` | `main`, al Refine | `main`, con PR approvata dal collega e unita con «merge commit» |
-| task `mNN-tK-slug` | branch della milestone | branch della milestone, con PR revisionata e unita in squash |
+| milestone `mNN-slug` | `main`, al Refine | `main`, con PR approvata dal collega e unita in squash |
+| gruppo `mNN-gK-slug` | branch della milestone | branch della milestone, con PR revisionata e unita in squash |
 | correzione `fix-slug` | `main`, per un errore già su `main` | `main` con PR; poi `main` si porta nel branch della milestone aperta |
 
 Un branch si cancella quando il suo lavoro è in `main`: un `fix-slug` dopo il merge della sua PR; il
-branch della milestone e quelli dei suoi task quando la milestone entra in `main`.
+branch della milestone e quelli dei suoi gruppi quando la milestone entra in `main`.
 
 `main` è protetto: ci si arriva solo con una PR approvata e con i controlli verdi. Le GitHub Action
 in `.github/workflows/` girano su ogni PR; se una fallisce, il merge è impedito.
@@ -117,7 +118,7 @@ il merge di una milestone, al posto di `<componente>` si scrive `repo`. Il corpo
 milestone dice cosa è stato consegnato, come verificarlo e cosa resta aperto.
 
 La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, come è stato testato
-(unit, end-to-end eseguiti o no, con esito), quale task realizza.
+(unit, end-to-end eseguiti o no, con esito), quali task realizza.
 
 ### Test
 
@@ -125,7 +126,7 @@ La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, c
   al 90%, altrimenti il controllo fallisce (Python: `fail_under` nel `pyproject.toml` della
   componente; `web`: soglie in `web/vite.config.ts`).
 - I test stanno in `<componente>/tests/unit/`, un file `test_<file>` per ogni file testato (in
-  `web`: `web/src/<file>.tsx` → `web/tests/unit/test_<file>.tsx`).
+  `web`: `web/src/<file>.tsx` → `web/tests/unit/test_<file>.tsx`, e lo stesso per i `.ts`).
 - Nessun test dipende da un modello vero: la pipeline si prova con l'LLM finto.
 - Le immagini Docker finali non contengono i test.
 - Gli end-to-end, finché non girano nella CI, si lanciano a mano quando una modifica tocca i punti
@@ -142,18 +143,21 @@ La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, c
 
 ### Animazioni
 
-`web/public/animations/` tiene il codice solo decorativo, separato dal codice React. Non ha unit
-test, coverage né controllo dei tipi; Biome vale anche lì. La logica dell'applicazione sta fuori da
-quella cartella.
+`web/public/animations/` tiene il codice decorativo, separato dal codice React. Non ha unit test,
+coverage né controllo dei tipi; Biome vale anche lì. La logica dell'applicazione sta fuori da quella
+cartella.
 
 - Il JavaScript va nei file `.js`, non dentro l'HTML, così Biome lo controlla.
+- Alla fine `loader.js` deve lanciare `asciiloader:done` su `window`: senza quell'evento il saluto non
+  parte e la casella della chat resta disattivata.
 - I colori di `theme.js` ripetono quelli di `web/src/App.css`, e lo sfondo è ripetuto anche in
   `mascot.html`: si cambiano insieme.
 - La CI non si accorge se un'animazione si rompe. A ogni modifica si controlla nel browser che il
-  loader compaia e sparisca, che la mascotte si muova e che in console non ci siano errori. Con il
-  movimento attivo il loader dura circa 5 secondi; con «Riduci movimento» acceso nel sistema si vede
-  solo il nome fermo per meno di un secondo e la mascotte sta ferma. `?p=0.5` nell'indirizzo blocca
-  l'animazione al 50% (solo con il movimento attivo).
+  loader compaia e sparisca, che poi compaia il saluto e la casella si attivi, che la mascotte si
+  muova e che in console non ci siano errori. Con il movimento attivo il loader dura circa 5
+  secondi; con «Riduci movimento» acceso nel sistema si vede solo il nome fermo per meno di un
+  secondo e la mascotte sta ferma. `?p=0.5` nell'indirizzo blocca l'animazione al 50% (solo con il
+  movimento attivo).
 
 ### Una componente nuova
 

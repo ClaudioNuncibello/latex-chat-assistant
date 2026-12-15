@@ -2,7 +2,7 @@
 
 **Outcome** 9 finding: 2 corretti, 1 rimandato, 6 scartati. L'ultimo giro non ha richiesto correzioni
 
-**Reviewed** working tree su `ba97f09`, `unpinned` (`m02-t3-review-fixes`, creato da `m02-chat-in-page`, contro `main`, diff dal merge base `8e49743`: 14 file, +1159 −24)
+**Reviewed** `aa43ad6`, stamped from working tree su `ba97f09` (`m02-chat-in-page` contro `main`, diff dal merge base `8e49743`: 14 file, +1159 −24)
 
 **By** Claude Code, claude-opus-5-5 — self-review v1.2, 2026-12-15, review by claude-sonnet-5-5
 
@@ -20,6 +20,8 @@
 **Metadata** `d0bfb6ed7bd91ef397cad99904ca0a05b29a082c`
 
 Il diff e la revisione escludono `docs/milestones/02-chat-in-page/`.
+
+Il soggetto di `aa43ad6` è stato scritto dopo l'ultimo giro, quindi il revisore non l'ha visto: `fix(web): keep the draft when arrow keys move the caret (#30)`.
 
 ## Round 1 — `ba97f09`, 6 finding
 
