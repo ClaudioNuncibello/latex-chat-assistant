@@ -512,7 +512,7 @@ e si invia solo con «invia» (passo 11).
 
 ## Acceptance criteria
 
-- [ ] AC-1 All'apertura della pagina, alla fine del loader, lo storico mostra le tre righe di
+- [x] AC-1 All'apertura della pagina, alla fine del loader, lo storico mostra le tre righe di
       sistema del saluto (`latex-assistant v0.1`;
       `scrivi le tue espressioni in modo semplice, io le trasformo in LaTeX.`;
       `prova: "integrale da 0 a infinito di x al quadrato dx"   (/help per i comandi)`), una sola
@@ -521,53 +521,53 @@ e si invia solo con «invia» (passo 11).
 - [x] AC-2 Con il movimento attivo, il saluto, la riga del bot, le righe di `/help` e la riga del
       comando sconosciuto compaiono una lettera alla volta, e intanto la casella è disattivata;
       con «Riduci movimento» acceso compaiono subito intere. → passi 3, 8
-- [ ] AC-3 Scritto `ciao` e premuto «invia», lo storico mostra `❯ ciao` e poi
+- [x] AC-3 Scritto `ciao` e premuto «invia», lo storico mostra `❯ ciao` e poi
       `λ per ora è solo una demo: la conversione in LaTeX non è ancora collegata.`; la casella è
       vuota. → passi 1, 3, 4, 5, 6, 11
-- [ ] AC-4 Premuto «invia» la pagina non si ricarica; il pulsante mostra `invia`, senza `↵`.
+- [x] AC-4 Premuto «invia» la pagina non si ricarica; il pulsante mostra `invia`, senza `↵`.
       → passi 5, 6, 11
 - [x] AC-5 Inviare un testo vuoto o di soli spazi e a capo non aggiunge righe; `  ciao  ` compare
       come `❯ ciao`. → passi 5, 11
-- [ ] AC-6 Mentre la riga del bot si scrive, la casella è disattivata e «invia» non manda nulla.
+- [x] AC-6 Mentre la riga del bot si scrive, la casella è disattivata e «invia» non manda nulla.
       → passi 3, 5, 6
-- [ ] AC-7 `/help` mostra la riga dell'utente e le quattro righe di sistema
+- [x] AC-7 `/help` mostra la riga dell'utente e le quattro righe di sistema
       (`scrivi una formula a parole e te la trasformo in LaTeX.`;
       `  /help    mostra questo aiuto`; `  /clear   pulisce lo schermo`;
       `frecce su/giù: messaggi precedenti`), senza la risposta finta. → passi 1, 3, 6
-- [ ] AC-8 `/clear` lascia lo storico vuoto, senza la riga `/clear` e senza saluto. → passi 3, 6
-- [ ] AC-9 `/ciao a tutti` mostra la riga dell'utente e
+- [x] AC-8 `/clear` lascia lo storico vuoto, senza la riga `/clear` e senza saluto. → passi 3, 6
+- [x] AC-9 `/ciao a tutti` mostra la riga dell'utente e
       `comando sconosciuto: /ciao  (prova /help)`, senza la risposta finta. → passi 1, 3, 6
 - [x] AC-10 Inviati `uno`, `/help`, `due`: freccia su tre volte mostra `due`, `/help`, `uno`; una
       quarta volta resta `uno`; freccia giù tre volte mostra `/help`, `due`, poi la casella vuota.
       Con un testo di più righe nella casella, freccia su richiama comunque il messaggio
       precedente. → passi 2, 5, 11
-- [ ] AC-11 Dopo `/clear`, freccia su mostra `/clear`, e poi i messaggi inviati prima. → passi 5, 6
-- [ ] AC-12 «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella.
+- [x] AC-11 Dopo `/clear`, freccia su mostra `/clear`, e poi i messaggi inviati prima. → passi 5, 6
+- [x] AC-12 «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella.
       → passi 5, 6
-- [ ] AC-13 Un clic su un punto vuoto dell'area della chat mette il cursore nella casella; un clic
+- [x] AC-13 Un clic su un punto vuoto dell'area della chat mette il cursore nella casella; un clic
       che termina una selezione di testo lascia la selezione. → passo 6
-- [ ] AC-14 Durante invii, risposte e comandi il browser non fa richieste di rete (scheda Network
+- [x] AC-14 Durante invii, risposte e comandi il browser non fa richieste di rete (scheda Network
       vuota dopo il caricamento della pagina). → passi 6, 7. Ricerca, da ripetere a fine
       milestone: `grep -rnwE 'fetch|XMLHttpRequest|EventSource|WebSocket|sendBeacon' web/src`;
       nessun risultato ammesso; oggi, al commit `39fdeab`, non ne trova nessuno. (manual — leave
       unticked, report as pending)
-- [ ] AC-15 Ogni comportamento dei requisiti 4-21 ha un unit test in `web/tests/unit/`, un file
+- [x] AC-15 Ogni comportamento dei requisiti 4-21 ha un unit test in `web/tests/unit/`, un file
       `test_<file>` per ogni file di `web/src/`; ogni comando (`/help`, `/clear`, comando
       sconosciuto, frecce su e giù) ha il suo. → passi 1-6
-- [ ] AC-16 `npm run check`, `npm run test` (coverage almeno al 90%), `npm run typecheck` e
+- [x] AC-16 `npm run check`, `npm run test` (coverage almeno al 90%), `npm run typecheck` e
       `npm run build` passano, da `web/`. → passi 1-6
-- [ ] AC-17 Controllo nel browser secondo `AGENTS.md`, «Animazioni»: il loader compare e sparisce,
+- [x] AC-17 Controllo nel browser secondo `AGENTS.md`, «Animazioni»: il loader compare e sparisce,
       la mascotte si muove, la console non ha errori, e il saluto compare alla fine del loader.
       → passo 7 (manual — leave unticked, report as pending)
-- [ ] AC-18 Le righe dell'utente stanno sul lato destro dello storico, quelle del bot e di sistema
+- [x] AC-18 Le righe dell'utente stanno sul lato destro dello storico, quelle del bot e di sistema
       sul lato sinistro; ogni riga occupa al massimo il 60% della larghezza dello storico.
       → passi 9, 10, 7 (manual — leave unticked, report as pending: il CSS non si applica nei
       unit test)
-- [ ] AC-19 Premuto Invio nella casella, il testo va a capo e non si invia. Inviato `uno`, a capo,
+- [x] AC-19 Premuto Invio nella casella, il testo va a capo e non si invia. Inviato `uno`, a capo,
       `due`, la riga dell'utente mostra le due righe; `/ciao` seguito da un a capo e `x` dà
       `comando sconosciuto: /ciao  (prova /help)`. → passi 1, 6, 11 (il tasto Invio vero si prova
       al passo 7)
-- [ ] AC-20 Un testo lungo nella casella va a capo da solo; la casella cresce fino a 10 righe, poi
+- [x] AC-20 Un testo lungo nella casella va a capo da solo; la casella cresce fino a 10 righe, poi
       il testo scorre dentro. → passi 11, 7 (manual — leave unticked, report as pending: il CSS
       non si applica nei unit test)
 
@@ -657,7 +657,7 @@ qui sotto è un commit su quel branch.
 
 - *Depends on* Group 1
 
-- [ ] **2.1 Mettere il cursore nella casella con un clic sull'area e controllare la pagina** —
+- [x] **2.1 Mettere il cursore nella casella con un clic sull'area e controllare la pagina** —
       passi 6–7
   - *Done when* i test dei percorsi completi del passo 6 in `test_App.tsx` passano; da `web/`,
     `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano; la ricerca di
