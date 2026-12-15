@@ -23,6 +23,14 @@ function up(history: InputHistory): InputHistory {
   return result;
 }
 
+function down(history: InputHistory): InputHistory {
+  const result = next(history);
+  if (result === null) {
+    throw new Error("expected a later entry");
+  }
+  return result;
+}
+
 test("record appends the text and moves to the end", () => {
   expect(recorded("uno", "/help", "due")).toEqual({
     entries: ["uno", "/help", "due"],
@@ -43,23 +51,22 @@ test("previous walks back to the first entry, then returns null", () => {
 
 test("next walks forward to the end, which shows an empty text", () => {
   let history = up(up(up(recorded("uno", "/help", "due"))));
-  history = next(history);
+  history = down(history);
   expect(shown(history)).toBe("/help");
-  history = next(history);
+  history = down(history);
   expect(shown(history)).toBe("due");
-  history = next(history);
+  history = down(history);
   expect(shown(history)).toBe("");
+  expect(next(history)).toBeNull();
 });
 
-test("next at the end stays at the end", () => {
-  const history = next(recorded("uno", "/help", "due"));
-  expect(history.index).toBe(3);
-  expect(shown(history)).toBe("");
+test("next at the end returns null", () => {
+  expect(next(recorded("uno", "/help", "due"))).toBeNull();
 });
 
 test("the empty history has nothing to recall", () => {
   expect(previous(EMPTY_HISTORY)).toBeNull();
-  expect(shown(next(EMPTY_HISTORY))).toBe("");
+  expect(next(EMPTY_HISTORY)).toBeNull();
 });
 
 test("record from the middle moves to the end, after the new text", () => {

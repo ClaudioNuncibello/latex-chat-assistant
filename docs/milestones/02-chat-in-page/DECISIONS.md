@@ -1,0 +1,4 @@
+# m02 Chat nella pagina: decisioni
+
+- Frecce su e giù (requisito 19, Override 2, passi 2, 5 e 11): richiamano un messaggio solo se il cursore sta sulla prima riga (su) o sull'ultima (giù), e freccia giù solo se un messaggio è già richiamato; durante la composizione IME non richiamano nulla. Il piano le faceva richiamare sempre, ma con la casella a più righe cancellava la bozza con freccia giù, sostituiva un testo di più righe con freccia su e non permetteva di scorrere un messaggio richiamato. Decisione dell'utente nel Consolidate.
+- Clic sull'area della chat (passo 6): il gestore in `App.tsx` non controlla più `busy`. Quando la chat è occupata la casella è disattivata e il browser non le dà il cursore, quindi il controllo non aveva effetto; il requisito 21 resta rispettato e il suo test resta. Decisione dell'utente nel Consolidate.

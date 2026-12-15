@@ -7,7 +7,7 @@ import {
   useLayoutEffect,
   useState,
 } from "react";
-import { EMPTY_HISTORY, next, previous, record, shown } from "./inputHistory";
+import { EMPTY_HISTORY, type InputHistory, next, previous, record, shown } from "./inputHistory";
 import "./PromptBar.css";
 
 export function PromptBar({
@@ -53,20 +53,22 @@ export function PromptBar({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "ArrowUp") {
-      const recalled = previous(history);
-      if (recalled === null) {
-        return;
-      }
-      event.preventDefault();
-      setHistory(recalled);
-      setValue(shown(recalled));
-    } else if (event.key === "ArrowDown") {
-      const recalled = next(history);
-      event.preventDefault();
-      setHistory(recalled);
-      setValue(shown(recalled));
+    if (event.nativeEvent.isComposing) {
+      return;
     }
+    const box = event.currentTarget;
+    let recalled: InputHistory | null = null;
+    if (event.key === "ArrowUp" && !box.value.slice(0, box.selectionStart).includes("\n")) {
+      recalled = previous(history);
+    } else if (event.key === "ArrowDown" && !box.value.slice(box.selectionEnd).includes("\n")) {
+      recalled = next(history);
+    }
+    if (recalled === null) {
+      return;
+    }
+    event.preventDefault();
+    setHistory(recalled);
+    setValue(shown(recalled));
   }
 
   return (
