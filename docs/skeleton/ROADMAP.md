@@ -7,12 +7,14 @@ quando» e le domande qui sotto sono materiale per il Refine, che li verifica e 
 Dopo m04, ogni milestone che cambia la pagina aggiunge i suoi end-to-end, con il sistema avviato dal
 compose; dopo m05, con l'LLM finto acceso.
 
-Le milestone della pagina seguono il mockup `docs/skeleton/chat-mockup.html`.
+Le milestone della pagina seguono il mockup `docs/skeleton/chat-mockup.html`. Dove la pagina già
+costruita è diversa dal mockup, vale la pagina: le differenze sono decisioni prese, elencate in
+«Deviations» di `docs/milestones/02-chat-in-page/REQUIREMENTS.md`.
 
 | # | Milestone | Dipende da | Ambito | Stato |
 |---|---|---|---|---|
 | m01 | Container collegati | — | `pipeline`, `compiler`, `web`, compose | chiusa |
-| m02 | Chat nella pagina | — | `web` | da fare |
+| m02 | Chat nella pagina | — | `web` | chiusa |
 | m03 | Dal testo al PDF allegato (modalità *pass*) | m01, m02 | `pipeline`, `web` | da fare |
 | m04 | End-to-end nella CI | m03 | end-to-end, CI | da fare |
 | — | Prova di `ollama` | — | fuori da `main` | da fare |
@@ -99,7 +101,8 @@ Questo documento è fisso: il sistema non converte ancora il testo scritto in ch
 
 Si scrive nella chat e lo storico risponde, ancora senza chiamate di rete.
 
-- Invio con il tasto Invio; messaggi dell'utente, del bot e di sistema; una risposta finta.
+- Invio con il pulsante «invia»; il tasto Invio va a capo. Messaggi dell'utente, del bot e di
+  sistema; una risposta finta.
 - Saluto iniziale alla fine dell'animazione di caricamento: il loader lancia già l'evento
   `asciiloader:done` (`web/public/animations/loader.js`).
 - Comandi `/help` e `/clear`; frecce su e giù per richiamare i messaggi precedenti.
@@ -141,6 +144,12 @@ conserva il PDF che torna. Non ha test mode. La sostituisce l'LLM finto in m05.
   restituiscono i due file fissi;
 - le tre azioni dell'allegato funzionano con il sistema avviato dal compose;
 - gli unit test passano con pipeline e compilatore simulati, con coverage almeno al 90%.
+
+**Domande:**
+
+- Quali sono i testi definitivi del saluto, di `/help` e del comando sconosciuto? Quelli di oggi, in
+  `web/src/chat.ts`, sono provvisori e vengono dal mockup; il saluto promette già la conversione in
+  LaTeX, che arriva dopo m03.
 
 **Note:**
 

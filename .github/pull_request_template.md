@@ -9,4 +9,4 @@
 
 ## Task
 
-<!-- Milestone e task del PLAN.md, per esempio m01, task 2. -->
+<!-- Milestone e task del PLAN.md, per esempio m01, gruppo 2 (task 2.1-2.3). -->

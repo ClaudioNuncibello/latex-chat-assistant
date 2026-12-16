@@ -10,16 +10,17 @@
 
 .prompt-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
 }
 
 .prompt-line label {
   color: var(--accent);
+  line-height: 1.4;
 }
 
-.prompt-line input {
+.prompt-line textarea {
   flex: 1;
   min-width: 0;
   border: 0;
@@ -28,6 +29,15 @@
   color: var(--text-input);
   caret-color: var(--text-input);
   font: inherit;
+  padding: 0;
+  resize: none;
+  line-height: 1.4;
+  max-height: calc(1.4em * 10);
+  overflow-y: auto;
+}
+
+.prompt-line textarea:disabled {
+  opacity: 0.5;
 }
 
 .prompt-actions {
