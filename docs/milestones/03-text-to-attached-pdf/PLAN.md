@@ -415,3 +415,68 @@ Con la finestra del browser e i test:
 Quando una decisione presa durante il lavoro si discosta da questo piano o lo estende, aggiungere una
 riga, con la decisione e il suo perché, a `DECISIONS.md` accanto a questo piano, nel momento in cui la
 decisione è presa.
+
+## Tasks
+
+Ogni gruppo è un branch `m03-gK-slug` e una PR nel branch della milestone; ogni task è un commit su
+quel branch.
+
+### Group 1 — La pipeline crea i job e restituisce PDF e `.tex`
+
+- *Depends on* nothing
+- *Try it* dalla radice, `docker compose up --build`; poi, con `curl` su
+  `http://127.0.0.1:8080/api/jobs`, un `POST` con `{"text": "ciao", "backend": "local"}` e, con l'`id`
+  ricevuto, `/events` (`curl -N`), `/pdf` e `/tex`. La pagina mostra ancora la frase finta: cambia nel
+  gruppo 2.
+
+- [ ] **1.1 Scrivere il client verso il compilatore** — passo 1
+  - *Done when* `test_compiler_client.py` copre i casi del passo 1; `httpx` è in `dependencies` e nel
+    lock cambiano solo le sue righe; da `pipeline/`, `uv run pytest`, `uv run ruff check .`,
+    `uv run ruff format --check .` e `uv run ty check` passano.
+  - *Satisfies* AC-3, AC-9, AC-19
+  - *Commit* `feat(pipeline): add compiler client`
+
+- [ ] **1.2 Scrivere il gestore dei job** — passo 2
+  - *Done when* `test_jobs.py` copre i casi del passo 2; da `pipeline/`, `uv run pytest`,
+    `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano.
+  - *Satisfies* AC-1, AC-2, AC-4, AC-9, AC-16, AC-19
+  - *Commit* `feat(pipeline): add job manager`
+
+- [ ] **1.3 Aggiungere le richieste dei job all'API** — passo 3
+  - *Done when* `test_api.py` copre i casi del passo 3; da `pipeline/`, `uv run pytest`,
+    `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano.
+  - *Satisfies* AC-1, AC-2, AC-3, AC-4, AC-6, AC-15, AC-16, AC-19
+  - *Commit* `feat(pipeline): add job endpoints`
+
+- [ ] **1.4 Far aspettare il compilatore alla pipeline** — passo 4
+  - *Done when* `docker compose config` è valido; con `docker compose up --build`, `docker compose ps`
+    mostra `compiler` e `pipeline` come `healthy` e le richieste del *Try it* rispondono come in AC-1,
+    AC-2 e AC-3.
+  - *Satisfies* AC-20
+  - *Commit* `feat(repo): wait for compiler before starting pipeline`
+
+### Group 2 — L'allegato nella chat
+
+- *Depends on* Group 1
+
+- [ ] **2.1 Scrivere le chiamate della pagina alla pipeline** — passo 5
+  - *Done when* `test_jobs.ts` copre i casi del passo 5; da `web/`, `npm run check`, `npm run test`,
+    `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-5, AC-7, AC-9, AC-10, AC-18, AC-19
+  - *Commit* `feat(web): add pipeline job client`
+
+- [ ] **2.2 Mostrare l'allegato nello storico** — passo 6
+  - *Done when* `test_Attachment.tsx` e i nuovi test di `test_ChatLog.tsx` coprono i casi del passo 6;
+    da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
+  - *Satisfies* AC-5, AC-6, AC-8, AC-12, AC-18, AC-19
+  - *Commit* `feat(web): add pdf attachment to chat log`
+
+- [ ] **2.3 Collegare l'invio al job e provare il sistema intero** — passi 7–8
+  - *Done when* i test del passo 7 passano insieme agli altri; da `web/`, `npm run check`,
+    `npm run test`, `npm run typecheck` e `npm run build` passano; la ricerca di AC-17 non trova nulla;
+    le prove del passo 8 sono fatte, quelle nel browser dall'utente, e il loro esito è nella
+    descrizione della PR. Se la correzione dell'Override 8 non è ancora nel branch di m03, AC-12 resta
+    da fare e la PR lo dice.
+  - *Satisfies* AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13,
+    AC-14, AC-17, AC-18, AC-19
+  - *Commit* `feat(web): send messages to pipeline and show the pdf`
