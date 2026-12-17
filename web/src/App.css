@@ -56,6 +56,7 @@ body {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   background: linear-gradient(180deg, var(--bg-raised), var(--bg));
 }
 
