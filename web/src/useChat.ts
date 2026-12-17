@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type ChatLine, GREETING, type LineKind, reply } from "./chat";
+import { type ChatLine, DOCUMENT_READY, GREETING, JOB_FAILED, type LineKind, reply } from "./chat";
+import { runJob } from "./jobs";
 
 export const TYPE_DELAY_MS = 9;
 
@@ -46,6 +47,17 @@ export function useChat(): {
     [append],
   );
 
+  async function createDocument(text: string): Promise<void> {
+    const jobId = await runJob(text);
+    if (jobId === null) {
+      await typeLine("sys", JOB_FAILED);
+      return;
+    }
+    await typeLine("bot", DOCUMENT_READY);
+    const id = nextId.current++;
+    setLines((prev) => [...prev, { id, kind: "attachment", jobId }]);
+  }
+
   useEffect(() => {
     const greet = async () => {
       for (const line of GREETING) {
@@ -70,7 +82,7 @@ export function useChat(): {
         await typeLine("sys", line);
       }
     } else {
-      await typeLine("bot", answer.text);
+      await createDocument(text);
     }
     setBusy(false);
   }

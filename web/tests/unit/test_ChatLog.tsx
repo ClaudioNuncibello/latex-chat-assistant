@@ -8,7 +8,7 @@ afterEach(cleanup);
 const lines: ChatLine[] = [
   { id: 1, kind: "sys", text: "latex-assistant v0.1" },
   { id: 2, kind: "user", text: "ciao" },
-  { id: 3, kind: "bot", text: "per ora è solo una demo" },
+  { id: 3, kind: "bot", text: "ecco il tuo documento:" },
 ];
 
 function withHeight(log: HTMLElement, height: number): void {
@@ -26,7 +26,7 @@ test("renders one line per entry with its kind as class and its exact text", () 
   expect(rendered).toEqual([
     ["chat-line sys", "latex-assistant v0.1"],
     ["chat-line user", "ciao"],
-    ["chat-line bot", "per ora è solo una demo"],
+    ["chat-line bot", "ecco il tuo documento:"],
   ]);
 });
 

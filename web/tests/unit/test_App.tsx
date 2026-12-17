@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
-import { DEMO_REPLY, GREETING, HELP } from "../../src/chat";
+import { DOCUMENT_READY, GREETING, HELP, JOB_FAILED } from "../../src/chat";
+import { emit, stubPipeline } from "./fakePipeline";
 
 afterEach(cleanup);
 
@@ -103,7 +104,24 @@ describe("full chat paths", () => {
     expect(document.activeElement).toBe(textBox());
   });
 
+  async function endJob(outcome: "succeeded" | "error") {
+    act(() => emit(outcome));
+    await act(() => vi.runAllTimersAsync());
+  }
+
+  async function sendJob(text: string, outcome: "succeeded" | "error" = "succeeded") {
+    await send(text);
+    await endJob(outcome);
+  }
+
+  function attachmentLinks() {
+    return Array.from(screen.getByRole("log").querySelectorAll(".attachment")).map(
+      (attachment) => attachment.querySelectorAll("a").length,
+    );
+  }
+
   test("answers a message sent with the send button", async () => {
+    const fakeFetch = stubPipeline();
     await renderGreeted();
 
     type("ciao");
@@ -113,17 +131,71 @@ describe("full chat paths", () => {
     expect(textBox().disabled).toBe(true);
     type("altro");
     clickSend();
-    expect(screen.getByRole("log").childElementCount).toBe(GREETING.length + 2);
-
     await act(() => vi.runAllTimersAsync());
+    expect(screen.getByRole("log").childElementCount).toBe(GREETING.length + 1);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
 
-    expect(lineTexts().slice(-2)).toEqual([
+    await endJob("succeeded");
+
+    expect(lineTexts().slice(GREETING.length)).toEqual([
       ["chat-line user", "ciao"],
-      ["chat-line bot", DEMO_REPLY],
+      ["chat-line bot", DOCUMENT_READY],
+      ["attachment", "documento.pdfapriscarica PDFscarica .tex"],
     ]);
     expect(textBox().disabled).toBe(false);
     expect(document.activeElement).toBe(textBox());
   });
+
+  test("leaves the actions only on the newest document", async () => {
+    stubPipeline();
+    await renderGreeted();
+
+    await sendJob("uno");
+    await sendJob("due");
+
+    expect(attachmentLinks()).toEqual([0, 3]);
+  });
+
+  test("keeps the actions of the last document when the next message fails", async () => {
+    stubPipeline();
+    await renderGreeted();
+
+    await sendJob("uno");
+    await sendJob("due", "error");
+
+    expect(attachmentLinks()).toEqual([3]);
+    expect(lineTexts().at(-1)).toEqual(["chat-line sys", JOB_FAILED]);
+  });
+
+  test("leaves the focus on an attachment link when it is clicked", async () => {
+    stubPipeline();
+    await renderGreeted();
+    await sendJob("ciao");
+    const open = screen.getByRole("link", { name: "apri" });
+    // jsdom cannot follow links
+    open.addEventListener("click", (event) => event.preventDefault());
+    open.focus();
+
+    fireEvent.click(open);
+
+    expect(document.activeElement).toBe(open);
+  });
+
+  test.each(["stato", "modello: locale", "anteprima"])(
+    "%s changes neither the log nor the text box",
+    async (name) => {
+      await renderGreeted();
+      type("bozza");
+      const before = lineTexts();
+
+      fireEvent.click(screen.getByRole("button", { name }));
+      await act(() => vi.runAllTimersAsync());
+
+      expect(lineTexts()).toEqual(before);
+      expect(textBox().value).toBe("bozza");
+      expect(textBox().disabled).toBe(false);
+    },
+  );
 
   test("does not reload the page on submit", async () => {
     const { container } = await renderGreeted();
@@ -133,9 +205,10 @@ describe("full chat paths", () => {
   });
 
   test("keeps a line break inside a sent message", async () => {
+    stubPipeline();
     await renderGreeted();
 
-    await send("uno\ndue");
+    await sendJob("uno\ndue");
 
     expect(lineTexts()[GREETING.length]).toEqual(["chat-line user", "uno\ndue"]);
   });
@@ -163,8 +236,9 @@ describe("full chat paths", () => {
   });
 
   test("empties the log on /clear and keeps the sent messages for the arrow keys", async () => {
+    stubPipeline();
     await renderGreeted();
-    await send("ciao");
+    await sendJob("ciao");
     await send("/help");
 
     await send("/clear");
@@ -215,17 +289,20 @@ describe("full chat paths", () => {
     expect(document.activeElement).toBe(status);
   });
 
-  test("makes no network request", async () => {
+  test("makes no network request for the greeting, the commands and the arrows", async () => {
     const fetch = vi.fn();
+    const eventSource = vi.fn();
     vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal("EventSource", eventSource);
     await renderGreeted();
 
-    await send("ciao");
     await send("/help");
+    await send("/ciao");
     await send("/clear");
     fireEvent.keyDown(textBox(), { key: "ArrowUp" });
     fireEvent.keyDown(textBox(), { key: "ArrowDown" });
 
     expect(fetch).not.toHaveBeenCalled();
+    expect(eventSource).not.toHaveBeenCalled();
   });
 });

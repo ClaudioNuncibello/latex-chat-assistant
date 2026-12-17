@@ -17,7 +17,7 @@ export type ChatLine = TextLine | AttachmentLine;
 export type Reply =
   | { kind: "clear" }
   | { kind: "system"; lines: readonly string[] } // typed letter by letter, as system lines
-  | { kind: "bot"; text: string }; // typed letter by letter
+  | { kind: "job" };
 
 export const GREETING: readonly string[] = [
   "latex-assistant v0.1",
@@ -32,8 +32,9 @@ export const HELP: readonly string[] = [
   "frecce su/giù: messaggi precedenti",
 ];
 
-export const DEMO_REPLY =
-  "per ora è solo una demo: la conversione in LaTeX non è ancora collegata.";
+export const DOCUMENT_READY = "ecco il tuo documento:";
+
+export const JOB_FAILED = "non sono riuscito a creare il documento: riprova.";
 
 export function reply(text: string): Reply {
   if (text === "/help") {
@@ -48,5 +49,5 @@ export function reply(text: string): Reply {
       lines: [`comando sconosciuto: ${text.split(/\s/)[0]}  (prova /help)`],
     };
   }
-  return { kind: "bot", text: DEMO_REPLY };
+  return { kind: "job" };
 }

@@ -1,6 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { DEMO_REPLY, GREETING, reply } from "../../src/chat";
+import { DOCUMENT_READY, GREETING, JOB_FAILED, reply } from "../../src/chat";
 
 afterEach(cleanup);
 
@@ -53,10 +53,12 @@ test("commands match exactly, case included", () => {
   });
 });
 
-test("any other text gets the demo reply", () => {
-  expect(DEMO_REPLY).toBe(
-    "per ora è solo una demo: la conversione in LaTeX non è ancora collegata.",
-  );
-  expect(reply("ciao")).toEqual({ kind: "bot", text: DEMO_REPLY });
-  expect(reply("x al quadrato")).toEqual({ kind: "bot", text: DEMO_REPLY });
+test("any other text asks for a job", () => {
+  expect(reply("ciao")).toEqual({ kind: "job" });
+  expect(reply("x al quadrato")).toEqual({ kind: "job" });
+});
+
+test("the lines that close a job have the exact texts", () => {
+  expect(DOCUMENT_READY).toBe("ecco il tuo documento:");
+  expect(JOB_FAILED).toBe("non sono riuscito a creare il documento: riprova.");
 });
