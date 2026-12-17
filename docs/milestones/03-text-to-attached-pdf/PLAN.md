@@ -429,7 +429,7 @@ quel branch.
   ricevuto, `/events` (`curl -N`), `/pdf` e `/tex`. La pagina mostra ancora la frase finta: cambia nel
   gruppo 2.
 
-- [ ] **1.1 Scrivere il client verso il compilatore** — passo 1
+- [x] **1.1 Scrivere il client verso il compilatore** — passo 1
   - *Done when* `test_compiler_client.py` copre i casi del passo 1; `httpx` è in `dependencies` e nel
     lock cambiano solo le sue righe; da `pipeline/`, `uv run pytest`, `uv run ruff check .`,
     `uv run ruff format --check .` e `uv run ty check` passano.
