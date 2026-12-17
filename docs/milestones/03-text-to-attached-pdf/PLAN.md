@@ -459,7 +459,7 @@ quel branch.
 
 - *Depends on* Group 1
 
-- [ ] **2.1 Scrivere le chiamate della pagina alla pipeline** — passo 5
+- [x] **2.1 Scrivere le chiamate della pagina alla pipeline** — passo 5
   - *Done when* `test_jobs.ts` copre i casi del passo 5; da `web/`, `npm run check`, `npm run test`,
     `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-5, AC-7, AC-9, AC-10, AC-18, AC-19
