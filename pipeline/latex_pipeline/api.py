@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
@@ -33,9 +32,11 @@ class JobRequest(BaseModel):
     backend: Literal["local", "api"]
 
 
+# The rejected input is left out because NaN or raw bytes can't be written back as JSON
 @app.exception_handler(RequestValidationError)
 async def reject_malformed_request(request: Request, exc: RequestValidationError) -> JSONResponse:
-    return JSONResponse(status_code=400, content={"detail": jsonable_encoder(exc.errors())})
+    errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
+    return JSONResponse(status_code=400, content={"detail": errors})
 
 
 # The 404 has to come from a dependency: once the event stream has started,

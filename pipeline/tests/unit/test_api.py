@@ -202,6 +202,17 @@ def test_unknown_job_is_missing(client: TestClient, resource: str) -> None:
         pytest.param({"json": {"text": None, "backend": "local"}}, id="text-null"),
         pytest.param({"json": {"text": "ciao"}}, id="missing-backend"),
         pytest.param({"json": {"text": "ciao", "backend": "altro"}}, id="backend-other"),
+        pytest.param(
+            {
+                "content": b'{"text": NaN, "backend": "local"}',
+                "headers": {"Content-Type": "application/json"},
+            },
+            id="text-nan",
+        ),
+        pytest.param(
+            {"content": b"\xff\xfe", "headers": {"Content-Type": "application/octet-stream"}},
+            id="binary-body",
+        ),
     ],
 )
 def test_create_job_rejects_malformed_request(
