@@ -16,8 +16,8 @@ compilatore non fanno ancora lavoro vero.
 
 | Componente | Cosa fa | Cosa non fa | Oggi |
 |---|---|---|---|
-| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | chat che risponde con una frase fissa, senza chiamare ancora la pipeline; inoltra `/api/*` alla pipeline |
-| `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | risponde solo a `GET /api/status`, con `{"status": "ok"}` |
+| `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | chat che chiama la pipeline e mostra il PDF come allegato; inoltra `/api/*` alla pipeline |
+| `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | risponde a `GET /api/status`, con `{"status": "ok"}`, a `POST /api/jobs` e a `GET /api/jobs/{id}/events`, `/pdf` e `/tex`; ignora il testo e manda al compilatore un `.tex` fisso |
 | `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | `POST /compile` restituisce sempre il PDF fisso; `400` per una richiesta malformata |
 | `ollama` | server del modello locale, immagine ufficiale `ollama/ollama`, modelli in un volume | nessun codice nostro | non esiste |
 
@@ -32,7 +32,8 @@ Un file compose in radice, `compose.yaml`, avvia l'insieme. Reti Docker:
   pipeline.
 
 Nel compose `web` parte solo quando la pipeline risponde a `GET /api/status`, controllato
-dall'healthcheck della pipeline.
+dall'healthcheck della pipeline. A sua volta la pipeline parte solo quando il compilatore accetta
+connessioni sulla porta 8000: se il compilatore non parte, non parte neanche la pagina.
 
 Solo `web` pubblica una porta, e solo su `127.0.0.1`: il sistema è per uso locale, un utente alla
 volta, senza login.
@@ -71,7 +72,14 @@ La pipeline ascolta sulla porta 8000, raggiungibile solo dalla rete Docker.
 | `GET /api/jobs/{id}/pdf` | il PDF, `application/pdf`, mostrabile nel browser (`inline`) |
 | `GET /api/jobs/{id}/tex` | il sorgente `.tex`, come testo |
 
-La pipeline conserva in memoria solo il risultato dell'ultimo job.
+La pipeline conserva in memoria solo il risultato dell'ultimo job riuscito: un job in corso o non
+riuscito non lo cancella. Una richiesta malformata riceve `400`; un job inesistente, sostituito o,
+per `/pdf` e `/tex`, senza documento riceve `404`.
+
+Oggi il flusso degli eventi manda solo `succeeded`, oppure si chiude senza eventi se il job non
+ottiene il PDF. Limite accettato: se la pagina non viene a sapere che un job è riuscito (connessione
+caduta, due schede aperte, pipeline riavviata), le azioni dell'allegato precedente restano visibili
+ma rispondono `404`.
 
 ### Pipeline e compilatore
 
@@ -83,7 +91,8 @@ PDF oppure l'errore.
 | `POST /compile` | `{"tex": "..."}` | `200` `application/pdf`; `400` per una richiesta malformata; `422` con l'errore del compilatore, riservato a quando si compilerà davvero |
 
 Porta 8000, raggiungibile solo dalla rete Docker. La pipeline legge l'indirizzo dalla variabile
-d'ambiente `COMPILER_URL`, predefinito `http://compiler:8000`.
+d'ambiente `COMPILER_URL`, predefinito `http://compiler:8000`. Aspetta la risposta al massimo 30
+secondi per l'intera chiamata, poi il job non è riuscito.
 
 ### Pipeline e LLM
 
@@ -125,15 +134,17 @@ JavaScript semplice. È solo decorativo, tranne un evento del loader da cui dipe
 ### Stato oggi
 
 La pagina segue il mockup `docs/skeleton/chat-mockup.html`, con alcune differenze decise in m02
-(`docs/milestones/02-chat-in-page/REQUIREMENTS.md`, «Deviations»). La chat funziona tutta nel
-browser, senza chiamate di rete:
+(`docs/milestones/02-chat-in-page/REQUIREMENTS.md`, «Deviations»). Le chiamate alla pipeline stanno
+in `web/src/jobs.ts`, l'allegato in `web/src/Attachment.tsx`:
 
 - area della mascotte e area chat con barra del titolo, storico e barra di invio; sotto gli 800 px
   di larghezza le due aree stanno una sopra l'altra;
 - all'apertura compare l'animazione di caricamento, poi il saluto;
-- a ogni messaggio la chat risponde con la stessa frase fissa. `/help` mostra l'aiuto e `/clear`
-  svuota lo storico, solo se scritti esattamente così; ogni altro testo che inizia con `/` è un
-  comando sconosciuto;
+- un messaggio crea un job nella pipeline. Se riesce, compaiono la riga `ecco il tuo documento:` e
+  l'allegato `documento.pdf`, con `apri`, `scarica PDF` e `scarica .tex` solo sull'ultimo; altrimenti
+  compare una riga di errore, uguale per ogni causa;
+- `/help` mostra l'aiuto e `/clear` svuota lo storico, solo se scritti esattamente così; ogni altro
+  testo che inizia con `/` è un comando sconosciuto. I comandi e il saluto non usano la rete;
 - saluto e risposte si scrivono lettera per lettera, o compaiono subito interi con «Riduci
   movimento» acceso nel sistema;
 - nello storico le righe dell'utente stanno a destra, quelle del bot e di sistema a sinistra;
@@ -142,8 +153,8 @@ browser, senza chiamate di rete:
   È disattivata dall'apertura alla fine del saluto e mentre la chat risponde;
 - freccia su con il cursore sulla prima riga della casella, e freccia giù con il cursore
   sull'ultima, richiamano i messaggi inviati; altrove spostano il cursore;
-- un clic sull'area della chat mette il cursore nella casella, tranne sui pulsanti o quando lascia
-  del testo selezionato;
+- un clic sull'area della chat mette il cursore nella casella, tranne sui pulsanti e sui link o
+  quando lascia del testo selezionato;
 - «stato», «modello: locale» e «anteprima» sono ancora senza effetto.
 
 ## `pipeline`
@@ -240,7 +251,8 @@ radice:
 Ogni componente Python è un progetto uv autonomo, come `web` lo è per npm:
 
 - nella sua cartella ha `pyproject.toml`, con le sue dipendenze e il gruppo `dev` (pytest,
-  pytest-cov, ruff, ty, httpx per i test dell'API), `uv.lock` e `.python-version`;
+  pytest-cov, ruff, ty), `uv.lock` e `.python-version`. `httpx` serve ai test dell'API: in
+  `compiler` sta nel gruppo `dev`, in `pipeline` tra le dipendenze di esecuzione;
 - la sua immagine Docker installa con `uv sync --locked --no-dev`, usando solo la sua cartella;
 - nella radice non c'è un `pyproject.toml`. C'è `ruff.toml`, l'unica configurazione di ruff, con
   `src` che elenca le cartelle delle componenti Python.

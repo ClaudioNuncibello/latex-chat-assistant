@@ -15,7 +15,7 @@ costruita è diversa dal mockup, vale la pagina: le differenze sono decisioni pr
 |---|---|---|---|---|
 | m01 | Container collegati | — | `pipeline`, `compiler`, `web`, compose | chiusa |
 | m02 | Chat nella pagina | — | `web` | chiusa |
-| m03 | Dal testo al PDF allegato (modalità *pass*) | m01, m02 | `pipeline`, `web` | da fare |
+| m03 | Dal testo al PDF allegato (modalità *pass*) | m01, m02 | `pipeline`, `web` | chiusa |
 | m04 | End-to-end nella CI | m03 | end-to-end, CI | da fare |
 | — | Prova di `ollama` | — | fuori da `main` | da fare |
 | m05 | Conversione con LLM finto | m01 e la prova di `ollama`; l'ultimo task m04 | `pipeline`, `web` | da fare |
@@ -255,7 +255,7 @@ con il modello scelto.
 | L5 | Dove gira il server della demo, con quale hardware? | su Mac Docker non vede la GPU: il modello in container gira solo su CPU, più lento. Su Windows con GPU NVIDIA (WSL2) e su Linux con NVIDIA Container Toolkit sì | decisione del team; tempi misurati nella prova |
 | L8 | Dove si tiene la chiave API? | mai nell'immagine, nel repo o nei log | variabile d'ambiente o secret di Docker |
 | L9 | Il modello (circa 2 GB) si scarica al primo avvio: chi lo scarica e dove? | primo avvio lento; nella CI non serve, perché usa l'LLM finto | volume del container `ollama` e comando documentato |
-| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando il job si ferma? | senza un evento la pagina resta in attesa per sempre | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
+| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando il job si ferma? | se il flusso si chiude senza `succeeded`, la pagina mostra una riga di errore generica: la causa non si vede | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
 | — | Oggi la pipeline esce sempre su internet, attraverso la rete `frontend` del compose, che non è interna: l'uscita va limitata al solo backend API? | l'architettura prevede l'uscita solo per il backend API | al Refine (propensione: sì) |
 
 **Note:** le ipotesi L4 (modello che basta per la demo, modello OpenAI da offrire) e L6 (il prompt
@@ -281,7 +281,8 @@ falliscono.
 | # | Domanda | Come si chiude |
 |---|---|---|
 | A3 | Motore: `pdflatex` (come Overleaf) o `tectonic`? | prova nel container |
-| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando la compilazione fallisce? Senza un evento resta in attesa per sempre. | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
+| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando la compilazione fallisce? Se il flusso si chiude senza `succeeded`, mostra una riga di errore generica, senza la causa. | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
+| — | La pipeline aspetta il compilatore al massimo 30 secondi per l'intera chiamata: bastano con la compilazione vera? | al Refine |
 
 ## m08 Stato del job
 
@@ -298,7 +299,9 @@ La pagina mostra in ogni momento se il modello è occupato, a che punto è il jo
     troppo lungo, tempo scaduto, annullato dall'utente. Il nome dell'evento `failed` è già
     riservato.
 - **Inoltro senza buffering:** in `web/nginx.conf` l'inoltro di `/api/*` ha il buffering spento,
-  perché gli eventi SSE arrivino alla pagina subito e non tutti insieme alla fine.
+  perché gli eventi SSE arrivino alla pagina subito e non tutti insieme alla fine. FastAPI manda già
+  `X-Accel-Buffering: no` con il flusso SSE, quindi forse `web/nginx.conf` non va cambiato; l'effetto
+  su nginx è da confermare.
 
 **Finito quando:**
 
