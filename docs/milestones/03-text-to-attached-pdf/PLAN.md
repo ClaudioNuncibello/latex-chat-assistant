@@ -350,63 +350,63 @@ nascono `compiler_client.py` e `jobs.py` e `api.py` riceve le richieste `/api/jo
 
 Con il sistema avviato da `docker compose up --build`:
 
-- [ ] AC-1 `POST /api/jobs` con `{"text": "ciao", "backend": "local"}` risponde `202` con un `id`; lo
+- [x] AC-1 `POST /api/jobs` con `{"text": "ciao", "backend": "local"}` risponde `202` con un `id`; lo
       stesso con `"backend": "api"` e con `"text": ""`. Due richieste danno due `id` diversi.
       → passi 2, 3
-- [ ] AC-2 `GET /api/jobs/{id}/events` manda un solo evento `succeeded` con dati `{}` e si chiude; una
+- [x] AC-2 `GET /api/jobs/{id}/events` manda un solo evento `succeeded` con dati `{}` e si chiude; una
       seconda richiesta, a job concluso, dà lo stesso risultato. → passi 2, 3
-- [ ] AC-3 `/pdf` risponde `200`, `application/pdf`, `inline`, con gli stessi byte di
+- [x] AC-3 `/pdf` risponde `200`, `application/pdf`, `inline`, con gli stessi byte di
       `compiler/fixtures/document.pdf`; `/tex` risponde `200` con lo stesso contenuto di
       `pipeline/fixtures/document.tex`, lettere accentate comprese. → passi 1, 3
-- [ ] AC-4 Dopo un secondo job riuscito, `/pdf`, `/tex` ed `/events` del primo rispondono `404`; lo
+- [x] AC-4 Dopo un secondo job riuscito, `/pdf`, `/tex` ed `/events` del primo rispondono `404`; lo
       stesso per un `id` inesistente. → passi 2, 3
-- [ ] AC-5 Dal browser, inviato `ciao`: compaiono `❯ ciao`, poi `λ ecco il tuo documento:`, poi il
+- [x] AC-5 Dal browser, inviato `ciao`: compaiono `❯ ciao`, poi `λ ecco il tuo documento:`, poi il
       riquadro con `documento.pdf` e le azioni `apri`, `scarica PDF`, `scarica .tex`. La pagina non si
       ricarica, la casella si riattiva e ha il cursore. → passi 5, 6, 7
       (manual — leave unticked, report as pending)
-- [ ] AC-6 `apri` mostra il PDF in una nuova scheda; `scarica PDF` scarica `documento.pdf`, che si
+- [x] AC-6 `apri` mostra il PDF in una nuova scheda; `scarica PDF` scarica `documento.pdf`, che si
       apre; `scarica .tex` scarica `documento.tex`, uguale a quello della pipeline. Le tre azioni si
       raggiungono e si attivano anche da tastiera, e un clic su un'azione non sposta il cursore nella
       casella. → passi 3, 6, 7 (manual — leave unticked, report as pending)
-- [ ] AC-7 Nella scheda Network, dopo `succeeded` e dopo un errore, non partono altre richieste verso
+- [x] AC-7 Nella scheda Network, dopo `succeeded` e dopo un errore, non partono altre richieste verso
       `/events` di quel job. → passo 5 (manual — leave unticked, report as pending)
-- [ ] AC-8 Dopo un secondo invio riuscito, il primo riquadro mostra solo `documento.pdf` in colore
+- [x] AC-8 Dopo un secondo invio riuscito, il primo riquadro mostra solo `documento.pdf` in colore
       attenuato e il secondo ha le tre azioni. → passi 6, 7
       (manual — leave unticked, report as pending)
-- [ ] AC-9 Fermato il container `compiler` dopo un primo invio riuscito, un nuovo invio mostra
+- [x] AC-9 Fermato il container `compiler` dopo un primo invio riuscito, un nuovo invio mostra
       `non sono riuscito a creare il documento: riprova.` una sola volta, senza un nuovo riquadro; la
       casella si riattiva e le azioni del primo riquadro funzionano ancora. Riavviato `compiler`, un
       nuovo invio riesce senza ricaricare la pagina. → passi 1, 2, 5, 7
       (manual — leave unticked, report as pending)
-- [ ] AC-10 Fermato il container `pipeline`, un invio mostra la stessa riga di errore e la casella si
+- [x] AC-10 Fermato il container `pipeline`, un invio mostra la stessa riga di errore e la casella si
       riattiva. → passi 5, 7 (manual — leave unticked, report as pending)
 
 Con la finestra del browser e i test:
 
-- [ ] AC-11 Con «Riduci movimento» acceso, la riga `ecco il tuo documento:` e la riga di errore
+- [x] AC-11 Con «Riduci movimento» acceso, la riga `ecco il tuo documento:` e la riga di errore
       compaiono subito intere; altrimenti lettera per lettera. Il riquadro compare sempre intero.
       → passo 7
 - [ ] AC-12 Con la finestra larga 400 px il riquadro sta nel 60% dello storico e le tre azioni restano
       visibili e usabili. → passo 6, Override 8 (manual — leave unticked, report as pending)
-- [ ] AC-13 `/help`, `/clear`, `/ciao` e il saluto mostrano gli stessi testi di prima e non fanno
+- [x] AC-13 `/help`, `/clear`, `/ciao` e il saluto mostrano gli stessi testi di prima e non fanno
       richieste di rete; `/clear` toglie anche gli allegati. → passo 7
-- [ ] AC-14 «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella. → passo 7
+- [x] AC-14 «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella. → passo 7
 - [x] AC-15 `POST /api/jobs` risponde `400` con corpo vuoto, corpo non JSON, senza `text`, con `text`
       non testuale, senza `backend`, con `backend` `altro`. → passo 3
 - [x] AC-16 Durante un job e dopo un job non riuscito, `/pdf` e `/tex` di quel job rispondono `404`, e
       quelli dell'ultimo job riuscito rispondono ancora `200`. Il flusso `/events` di un job non
       riuscito si chiude senza eventi. → passi 2, 3
-- [ ] AC-17 La frase finta di m02 non c'è più:
+- [x] AC-17 La frase finta di m02 non c'è più:
       `git grep -n -i -e "demo" -- web ':!web/package-lock.json'` non trova nulla, senza eccezioni. Al
       commit `69d1c7b` trova 17 righe: le 15 dei requisiti, con `DEMO_REPLY` e `solo una demo`, e i
       nomi di due test con `demo reply`. → passo 7
-- [ ] AC-18 `web/package.json` non ha pacchetti nuovi:
+- [x] AC-18 `web/package.json` non ha pacchetti nuovi:
       `git diff main -- web/package.json web/package-lock.json` è vuoto. → passi 5, 6, 7
-- [ ] AC-19 In `pipeline/` passano `uv run pytest`, `uv run ruff check .`,
+- [x] AC-19 In `pipeline/` passano `uv run pytest`, `uv run ruff check .`,
       `uv run ruff format --check .` e `uv run ty check`; in `web/` passano `npm run check`,
       `npm run test`, `npm run typecheck` e `npm run build`. Coverage almeno al 90% in entrambe.
       → passi 1, 2, 3, 5, 6, 7
-- [ ] AC-20 Con `docker compose up --build` la pipeline parte solo quando `compiler` è `healthy`, e
+- [x] AC-20 Con `docker compose up --build` la pipeline parte solo quando `compiler` è `healthy`, e
       `docker compose ps` mostra entrambi come `healthy` (Override 3). → passo 4
       (manual — leave unticked, report as pending)
 
@@ -459,19 +459,19 @@ quel branch.
 
 - *Depends on* Group 1
 
-- [ ] **2.1 Scrivere le chiamate della pagina alla pipeline** — passo 5
+- [x] **2.1 Scrivere le chiamate della pagina alla pipeline** — passo 5
   - *Done when* `test_jobs.ts` copre i casi del passo 5; da `web/`, `npm run check`, `npm run test`,
     `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-5, AC-7, AC-9, AC-10, AC-18, AC-19
   - *Commit* `feat(web): add pipeline job client`
 
-- [ ] **2.2 Mostrare l'allegato nello storico** — passo 6
+- [x] **2.2 Mostrare l'allegato nello storico** — passo 6
   - *Done when* `test_Attachment.tsx` e i nuovi test di `test_ChatLog.tsx` coprono i casi del passo 6;
     da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-5, AC-6, AC-8, AC-12, AC-18, AC-19
   - *Commit* `feat(web): add pdf attachment to chat log`
 
-- [ ] **2.3 Collegare l'invio al job e provare il sistema intero** — passi 7–8
+- [x] **2.3 Collegare l'invio al job e provare il sistema intero** — passi 7–8
   - *Done when* i test del passo 7 passano insieme agli altri; da `web/`, `npm run check`,
     `npm run test`, `npm run typecheck` e `npm run build` passano; la ricerca di AC-17 non trova nulla;
     le prove del passo 8 sono fatte, quelle nel browser dall'utente, e il loro esito è nella

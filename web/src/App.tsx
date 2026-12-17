@@ -9,7 +9,7 @@ export function App() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   function focusTextBox(event: MouseEvent<HTMLElement>) {
-    if (event.target instanceof Element && event.target.closest("button")) {
+    if (event.target instanceof Element && event.target.closest("a, button")) {
       return;
     }
     if (window.getSelection()?.toString()) {
