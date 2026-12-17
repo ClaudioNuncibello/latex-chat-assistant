@@ -448,7 +448,7 @@ quel branch.
   - *Satisfies* AC-1, AC-2, AC-3, AC-4, AC-6, AC-15, AC-16, AC-19
   - *Commit* `feat(pipeline): add job endpoints`
 
-- [ ] **1.4 Far aspettare il compilatore alla pipeline** — passo 4
+- [x] **1.4 Far aspettare il compilatore alla pipeline** — passo 4
   - *Done when* `docker compose config` è valido; con `docker compose up --build`, `docker compose ps`
     mostra `compiler` e `pipeline` come `healthy` e le richieste del *Try it* rispondono come in AC-1,
     AC-2 e AC-3.
