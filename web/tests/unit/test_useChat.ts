@@ -21,7 +21,9 @@ function finishLoader(): void {
 }
 
 function shown(lines: readonly ChatLine[]): [string, string][] {
-  return lines.map((line) => [line.kind, line.text]);
+  return lines.map((line) =>
+    line.kind === "attachment" ? ["attachment", line.jobId] : [line.kind, line.text],
+  );
 }
 
 const greetingLines = GREETING.map((text) => ["sys", text]);

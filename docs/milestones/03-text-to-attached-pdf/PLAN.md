@@ -465,7 +465,7 @@ quel branch.
   - *Satisfies* AC-5, AC-7, AC-9, AC-10, AC-18, AC-19
   - *Commit* `feat(web): add pipeline job client`
 
-- [ ] **2.2 Mostrare l'allegato nello storico** — passo 6
+- [x] **2.2 Mostrare l'allegato nello storico** — passo 6
   - *Done when* `test_Attachment.tsx` e i nuovi test di `test_ChatLog.tsx` coprono i casi del passo 6;
     da `web/`, `npm run check`, `npm run test`, `npm run typecheck` e `npm run build` passano.
   - *Satisfies* AC-5, AC-6, AC-8, AC-12, AC-18, AC-19

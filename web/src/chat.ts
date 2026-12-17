@@ -1,10 +1,18 @@
 export type LineKind = "user" | "bot" | "sys";
 
-export interface ChatLine {
+export interface TextLine {
   id: number;
   kind: LineKind;
   text: string;
 }
+
+export interface AttachmentLine {
+  id: number;
+  kind: "attachment";
+  jobId: string;
+}
+
+export type ChatLine = TextLine | AttachmentLine;
 
 export type Reply =
   | { kind: "clear" }
