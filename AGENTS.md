@@ -75,9 +75,9 @@ Ogni milestone di `docs/skeleton/ROADMAP.md` passa da queste fasi; i suoi docume
 1. **Refine** → `REQUIREMENTS.md`: comportamento osservabile, criteri di accettazione, fuori scope.
 2. **Plan** → `PLAN.md`: decisioni tecniche e lista dei task; ogni task sta in una sessione.
 3. **Act**, un task per sessione (sotto).
-4. **Consolidate** → `SELF-REVIEW.md` sul branch della milestone e messaggio di merge.
+4. **Consolidate** → `SELF-REVIEW.md` sul branch della milestone.
 5. **Learn** → milestone chiusa in `ROADMAP.md`; si aggiornano i documenti che il lavoro ha
-   smentito.
+   smentito; si scrive il messaggio di merge.
 
 Un `HANDOFF.md` nella cartella della fase dice dove si era rimasti: se c'è, si legge per primo.
 
@@ -109,7 +109,9 @@ Un branch si cancella quando il suo lavoro è in `main`: un `fix-slug` dopo il m
 branch della milestone e quelli dei suoi gruppi quando la milestone entra in `main`.
 
 `main` è protetto: ci si arriva solo con una PR approvata e con i controlli verdi. Le GitHub Action
-in `.github/workflows/` girano su ogni PR; se una fallisce, il merge è impedito.
+in `.github/workflows/` girano su ogni PR; se fallisce `unit-tests (ubuntu-latest)`,
+`unit-tests (windows-latest)`, `lint` o `web`, il merge è impedito. `unit-tests (macos-latest)`
+non blocca.
 
 Titoli di PR e commit: `<tipo>(<componente>): <verbo all'imperativo> ...`, tutto minuscolo, per
 esempio `fix(pipeline): reject empty text`. Tipo = `feat`, `fix`, `refactor`, `test`, `docs`,
