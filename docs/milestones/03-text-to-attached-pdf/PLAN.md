@@ -436,7 +436,7 @@ quel branch.
   - *Satisfies* AC-3, AC-9, AC-19
   - *Commit* `feat(pipeline): add compiler client`
 
-- [ ] **1.2 Scrivere il gestore dei job** — passo 2
+- [x] **1.2 Scrivere il gestore dei job** — passo 2
   - *Done when* `test_jobs.py` copre i casi del passo 2; da `pipeline/`, `uv run pytest`,
     `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano.
   - *Satisfies* AC-1, AC-2, AC-4, AC-9, AC-16, AC-19
