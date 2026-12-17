@@ -391,9 +391,9 @@ Con la finestra del browser e i test:
 - [ ] AC-13 `/help`, `/clear`, `/ciao` e il saluto mostrano gli stessi testi di prima e non fanno
       richieste di rete; `/clear` toglie anche gli allegati. → passo 7
 - [ ] AC-14 «stato», «modello: locale» e «anteprima» non cambiano lo storico né la casella. → passo 7
-- [ ] AC-15 `POST /api/jobs` risponde `400` con corpo vuoto, corpo non JSON, senza `text`, con `text`
+- [x] AC-15 `POST /api/jobs` risponde `400` con corpo vuoto, corpo non JSON, senza `text`, con `text`
       non testuale, senza `backend`, con `backend` `altro`. → passo 3
-- [ ] AC-16 Durante un job e dopo un job non riuscito, `/pdf` e `/tex` di quel job rispondono `404`, e
+- [x] AC-16 Durante un job e dopo un job non riuscito, `/pdf` e `/tex` di quel job rispondono `404`, e
       quelli dell'ultimo job riuscito rispondono ancora `200`. Il flusso `/events` di un job non
       riuscito si chiude senza eventi. → passi 2, 3
 - [ ] AC-17 La frase finta di m02 non c'è più:
@@ -429,26 +429,26 @@ quel branch.
   ricevuto, `/events` (`curl -N`), `/pdf` e `/tex`. La pagina mostra ancora la frase finta: cambia nel
   gruppo 2.
 
-- [ ] **1.1 Scrivere il client verso il compilatore** — passo 1
+- [x] **1.1 Scrivere il client verso il compilatore** — passo 1
   - *Done when* `test_compiler_client.py` copre i casi del passo 1; `httpx` è in `dependencies` e nel
     lock cambiano solo le sue righe; da `pipeline/`, `uv run pytest`, `uv run ruff check .`,
     `uv run ruff format --check .` e `uv run ty check` passano.
   - *Satisfies* AC-3, AC-9, AC-19
   - *Commit* `feat(pipeline): add compiler client`
 
-- [ ] **1.2 Scrivere il gestore dei job** — passo 2
+- [x] **1.2 Scrivere il gestore dei job** — passo 2
   - *Done when* `test_jobs.py` copre i casi del passo 2; da `pipeline/`, `uv run pytest`,
     `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano.
   - *Satisfies* AC-1, AC-2, AC-4, AC-9, AC-16, AC-19
   - *Commit* `feat(pipeline): add job manager`
 
-- [ ] **1.3 Aggiungere le richieste dei job all'API** — passo 3
+- [x] **1.3 Aggiungere le richieste dei job all'API** — passo 3
   - *Done when* `test_api.py` copre i casi del passo 3; da `pipeline/`, `uv run pytest`,
     `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano.
   - *Satisfies* AC-1, AC-2, AC-3, AC-4, AC-6, AC-15, AC-16, AC-19
   - *Commit* `feat(pipeline): add job endpoints`
 
-- [ ] **1.4 Far aspettare il compilatore alla pipeline** — passo 4
+- [x] **1.4 Far aspettare il compilatore alla pipeline** — passo 4
   - *Done when* `docker compose config` è valido; con `docker compose up --build`, `docker compose ps`
     mostra `compiler` e `pipeline` come `healthy` e le richieste del *Try it* rispondono come in AC-1,
     AC-2 e AC-3.
