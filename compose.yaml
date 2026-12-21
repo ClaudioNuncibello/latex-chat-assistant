@@ -16,6 +16,9 @@ services:
     networks:
       - frontend
       - backend
+    depends_on:
+      compiler:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
@@ -30,6 +33,15 @@ services:
     build: ./compiler
     networks:
       - backend
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8000), timeout=2)"
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
 networks:
   frontend:

@@ -1,0 +1,36 @@
+.attachment {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 60%;
+  margin: 0 0 0.35em;
+  padding: 6px 8px;
+  border: 1px solid var(--button-border);
+}
+
+.attachment.replaced {
+  color: var(--text-muted);
+}
+
+.attachment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.attachment-actions a {
+  padding: 1px 8px;
+  border: 1px solid var(--button-border);
+  color: var(--button-text);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.attachment-actions a:hover {
+  background: var(--button-hover);
+}
+
+.attachment-actions a:focus-visible {
+  outline: 1px solid var(--text-input);
+  outline-offset: 1px;
+}
