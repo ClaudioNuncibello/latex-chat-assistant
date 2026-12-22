@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, StrictStr
@@ -17,9 +16,11 @@ class CompileRequest(BaseModel):
 
 # The pipeline must tell a malformed request apart from LaTeX that fails to compile,
 # so validation errors use 400 instead of FastAPI's default 422.
+# The rejected input is left out because NaN or raw bytes can't be written back as JSON.
 @app.exception_handler(RequestValidationError)
 async def reject_malformed_request(request: Request, exc: RequestValidationError) -> JSONResponse:
-    return JSONResponse(status_code=400, content={"detail": jsonable_encoder(exc.errors())})
+    errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
+    return JSONResponse(status_code=400, content={"detail": errors})
 
 
 @app.post("/compile")
