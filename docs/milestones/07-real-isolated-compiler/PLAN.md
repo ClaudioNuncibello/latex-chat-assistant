@@ -456,7 +456,7 @@ quel branch.
   `job <id> failed: compilation failed: line <n>: Undefined control sequence.`; poi rimettere il file
   com'era.
 
-- [ ] **2.1 Scrivere il modulo che compila con pdflatex** — passo 2
+- [x] **2.1 Scrivere il modulo che compila con pdflatex** — passo 2
   - *Done when* `test_engine.py` copre i casi del passo 2 con il programma finto, senza TeX Live; da
     `compiler/`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` e
     `uv run ty check` passano, con coverage almeno al 90%.
