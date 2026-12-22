@@ -401,7 +401,7 @@ Con il sistema avviato da `docker compose up --build`:
 
 Con i test e il codice:
 
-- [ ] AC-9 Negli unit test della pipeline, con il compilatore simulato che risponde `422` e un
+- [x] AC-9 Negli unit test della pipeline, con il compilatore simulato che risponde `422` e un
       `detail`: il flusso `/events` del job si chiude senza eventi, `/pdf` e `/tex` dell'ultimo job
       riuscito rispondono ancora `200`, e la riga di log del job fallito contiene il `detail`. →
       passo 1
@@ -439,7 +439,7 @@ quel branch.
 
 - *Depends on* nothing
 
-- [ ] **1.1 Mettere il `detail` del `422` nell'errore della pipeline** — passo 1
+- [x] **1.1 Mettere il `detail` del `422` nell'errore della pipeline** — passo 1
   - *Done when* `test_compiler_client.py` e `test_api.py` coprono i casi del passo 1; da `pipeline/`,
     `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check`
     passano, con coverage almeno al 90%.

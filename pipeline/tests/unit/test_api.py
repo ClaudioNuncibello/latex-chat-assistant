@@ -1,13 +1,15 @@
 import asyncio
+import logging
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Literal
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from latex_pipeline.api import FIXED_TEX, app, get_jobs
-from latex_pipeline.compiler_client import CompilerError
+from latex_pipeline.compiler_client import CompilerClient, CompilerError
 from latex_pipeline.jobs import Jobs
 
 FIXTURE_TEX = (Path(__file__).resolve().parents[2] / "fixtures" / "document.tex").read_text(
@@ -173,6 +175,36 @@ def test_events_of_a_failed_job_close_without_events(
         response = client.get(f"/api/jobs/{job_id}/events")
         assert response.status_code == 200
         assert response.content == b""
+
+
+def test_compiler_detail_reaches_the_failed_job_log(caplog: pytest.LogCaptureFixture) -> None:
+    detail = "line 3: Undefined control sequence."
+    responses = [
+        httpx.Response(200, content=PDF, headers={"content-type": "application/pdf"}),
+        httpx.Response(422, json={"detail": detail}),
+    ]
+    transport = httpx.MockTransport(lambda request: responses.pop(0))
+    jobs = Jobs(CompilerClient("http://compiler.test", transport=transport).compile)
+    app.dependency_overrides[get_jobs] = lambda: jobs
+    try:
+        with (
+            TestClient(app) as client,
+            caplog.at_level(logging.WARNING, logger="latex_pipeline.jobs"),
+        ):
+            done_id = finished_job(client)
+            failed_id = start_job(client)
+            events = client.get(f"/api/jobs/{failed_id}/events")
+
+            assert events.status_code == 200
+            assert events.content == b""
+            for resource in ("pdf", "tex"):
+                assert client.get(f"/api/jobs/{done_id}/{resource}").status_code == 200
+    finally:
+        app.dependency_overrides.clear()
+
+    assert [record.getMessage() for record in caplog.records] == [
+        f"job {failed_id} failed: compilation failed: {detail}"
+    ]
 
 
 @pytest.mark.parametrize("resource", ["events", "pdf", "tex"])
