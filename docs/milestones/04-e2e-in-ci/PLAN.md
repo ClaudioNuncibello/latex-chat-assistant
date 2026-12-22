@@ -82,7 +82,7 @@ Nessuno.
 - [x] **AC-2** → Step 2: In `tests/e2e/system/skeleton.spec.ts` è presente il test dello skeleton che copre apertura pagina, saluto, invio testo, comparsa allegato, `apri` (`200` `application/pdf` in nuova scheda), `scarica PDF` (byte uguali a `compiler/fixtures/document.pdf`) e `scarica .tex` (testo UTF-8 uguale a `pipeline/fixtures/document.tex`).
 - [x] **AC-3** → Steps 2, 3: Con `docker compose up --build -d` avviato in locale, il comando documentato in `AGENTS.md` («Comandi») esegue il test su Chromium e passa.
 - [ ] **AC-4** → Step 4 `(manual — leave unticked, report as pending)`: Il workflow `.github/workflows/e2e.yml` parte su ogni `pull_request` (e `push` su `main`) senza filtro `paths`, avvia il sistema con Docker Compose ed esegue con successo il test end-to-end sulla PR.
-- [ ] **AC-5** → Steps 1, 2, 3, 4: `npm run check`, `npm run test`, `npm run typecheck`, `npm run build` in `web/` e `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check` in `pipeline/` e `compiler/` continuano a passare senza regressioni.
+- [x] **AC-5** → Steps 1, 2, 3, 4: `npm run check`, `npm run test`, `npm run typecheck`, `npm run build` in `web/` e `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check` in `pipeline/` e `compiler/` continuano a passare senza regressioni.
 
 ## Decisions log
 
@@ -105,7 +105,7 @@ When a settled decision deviates from or extends this plan, append one line — 
   - *Satisfies* AC-2, AC-3
   - *Commit* `test(e2e): add skeleton system test and document command`
 
-- [ ] **1.3 Add GitHub Actions E2E workflow** — Step 4
+- [x] **1.3 Add GitHub Actions E2E workflow** — Step 4
   - *Done when* `.github/workflows/e2e.yml` è pronto e i controlli esistenti in `web/`, `pipeline/` e `compiler/` passano (`npm run check`, `npm run test`, `npm run typecheck`, `npm run build`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check`).
   - *Satisfies* AC-4, AC-5
   - *Commit* `ci(e2e): run skeleton e2e tests on pull requests`
