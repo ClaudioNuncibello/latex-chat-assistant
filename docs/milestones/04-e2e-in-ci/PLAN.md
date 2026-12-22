@@ -87,3 +87,25 @@ Nessuno.
 ## Decisions log
 
 When a settled decision deviates from or extends this plan, append one line — the decision and its why — to `DECISIONS.md` beside this plan, the moment it's settled.
+
+## Tasks
+
+### Group 1 — Suite E2E dello skeleton e workflow CI
+
+- *Depends on* nothing
+- *Try it* avviare `docker compose up --build -d --wait`, eseguire `npm test` dentro `tests/e2e/` e infine `docker compose down`
+
+- [ ] **1.1 Initialize standalone Playwright project** — Step 1
+  - *Done when* `npm run typecheck` passa in `tests/e2e/` e `web/Dockerfile`, `pipeline/Dockerfile`, `compiler/Dockerfile` restano invariati.
+  - *Satisfies* AC-1
+  - *Commit* `chore(e2e): initialize playwright project in tests/e2e`
+
+- [ ] **1.2 Add skeleton E2E test and document local command** — Steps 2–3
+  - *Done when* `npm run typecheck` e `npm test` passano in `tests/e2e/` contro `docker compose up --build -d --wait`, e `AGENTS.md` documenta il comando sotto `## Comandi`.
+  - *Satisfies* AC-2, AC-3
+  - *Commit* `test(e2e): add skeleton system test and document command`
+
+- [ ] **1.3 Add GitHub Actions E2E workflow** — Step 4
+  - *Done when* `.github/workflows/e2e.yml` è pronto e i controlli esistenti in `web/`, `pipeline/` e `compiler/` passano (`npm run check`, `npm run test`, `npm run typecheck`, `npm run build`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check`).
+  - *Satisfies* AC-4, AC-5
+  - *Commit* `ci(e2e): run skeleton e2e tests on pull requests`
