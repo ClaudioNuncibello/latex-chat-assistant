@@ -405,17 +405,17 @@ Con i test e il codice:
       `detail`: il flusso `/events` del job si chiude senza eventi, `/pdf` e `/tex` dell'ultimo job
       riuscito rispondono ancora `200`, e la riga di log del job fallito contiene il `detail`. →
       passo 1
-- [ ] AC-10 `POST /compile` risponde `400` ai casi di `compiler/tests/unit/test_api.py`,
+- [x] AC-10 `POST /compile` risponde `400` ai casi di `compiler/tests/unit/test_api.py`,
       `test_compile_rejects_malformed_request`, e ai tre casi di
       `docs/bugs/02-compiler-malformed-request/BUG.md`, senza avviare il motore. → passo 3
-- [ ] AC-11 Gli unit test del compilatore simulano il motore e passano senza TeX Live su
+- [x] AC-11 Gli unit test del compilatore simulano il motore e passano senza TeX Live su
       `unit-tests (ubuntu-latest)`, `unit-tests (windows-latest)` e `unit-tests (macos-latest)`. →
       passi 2, 3 (la CI si vede sulla PR)
 - [ ] AC-12 `pipeline/fixtures/document.tex` esiste ancora e `/tex` lo restituisce invariato. →
       passo 6 (`test_tex_returns_the_source_as_utf8_text` e `test_fixed_tex_is_the_fixture` in
       `pipeline/tests/unit/test_api.py` restano)
 - [ ] AC-13 `git diff main -- web` è vuoto. → tutti i passi
-- [ ] AC-14 Il PDF fisso non c'è più: `git ls-files compiler/fixtures` non trova nulla, e
+- [x] AC-14 Il PDF fisso non c'è più: `git ls-files compiler/fixtures` non trova nulla, e
       `git grep -n -w -e FIXED_PDF -e FIXTURE_PDF -e fixtures -- compiler` non trova nulla, senza
       eccezioni. Al commit `3fe61ee` (uguale a `ee71083`) trova `compiler/fixtures/document.pdf` e 5
       righe: `compiler/Dockerfile:12`, `compiler/latex_compiler/api.py:8` e `:28`,
@@ -463,7 +463,7 @@ quel branch.
   - *Satisfies* AC-2, AC-6, AC-7, AC-8, AC-11, AC-16
   - *Commit* `feat(compiler): add pdflatex engine with time and memory limits`
 
-- [ ] **2.2 Compilare davvero in `POST /compile` e togliere il PDF fisso** — passo 3
+- [x] **2.2 Compilare davvero in `POST /compile` e togliere il PDF fisso** — passo 3
   - *Done when* `test_api.py` copre i casi del passo 3; da `compiler/`, `uv run pytest`,
     `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano; le due ricerche
     di AC-14 non trovano nulla; la verifica del passo 3 (`docker build`, `docker run`, `POST` con il
