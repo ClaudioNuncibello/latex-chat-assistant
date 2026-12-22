@@ -13,15 +13,14 @@ CI; qualunque modifica a `web`.
 
 ## Verified codebase facts
 
-Letti al commit `0660ef4` (`main`), sul branch `m07-real-isolated-compiler` senza modifiche non
-committate, il 2026-12-22; il codice può essere cambiato da allora. Il fix del bug 02 sta sul branch
-`fix-compiler-malformed-request`, commit `ef7b8f5`, non ancora in `main`.
+Letti al commit `3fe61ee` del branch `m07-real-isolated-compiler`, che contiene `main` fino a
+`7d36c4b` (fix del bug 02), senza modifiche non committate, il 2026-12-22; il codice può essere
+cambiato da allora.
 
 - `compiler/latex_compiler/api.py`: `CompileRequest` ha un solo campo, `tex: StrictStr`.
-  `reject_malformed_request` risponde `400` con `{"detail": [...]}`; `compile_tex` restituisce
-  sempre `FIXED_PDF`, i byte di `compiler/fixtures/document.pdf` letti all'import. Sul branch del
-  bug 02, `detail` tiene per ogni errore solo `type`, `loc` e `msg`, come
-  `pipeline/latex_pipeline/api.py:35-39`.
+  `reject_malformed_request` risponde `400` con `{"detail": [...]}`, e per ogni errore tiene solo
+  `type`, `loc` e `msg`, come `pipeline/latex_pipeline/api.py:35-39`. `compile_tex` restituisce
+  sempre `FIXED_PDF`, i byte di `compiler/fixtures/document.pdf` letti all'import.
 - `compiler/Dockerfile`: base `python:3.12-slim`, `uv sync --locked --no-dev`, copia
   `latex_compiler` e `fixtures`, crea l'utente di sistema `app` e gira come `USER app`; Uvicorn sulla
   porta 8000. Nessun TeX. `compiler/.dockerignore` esclude `tests`.
@@ -160,10 +159,6 @@ Valgono per l'immagine del compilatore, comunque si avvii il container.
 
 ## Open questions
 
-- **Non bloccante.** Il fix del bug 02 (`fix-compiler-malformed-request`, `ef7b8f5`) non è ancora
-  in `main`, e m07 riscrive `compiler/latex_compiler/api.py`. Risposta provvisoria: il fix entra in
-  `main` e `main` si porta nel branch della milestone prima del task che tocca quel file. Non blocca
-  perché il requisito 6 vale in entrambi i casi.
 - **Non bloccante.** Una passata del motore o più passate, per riferimenti come `\ref`? Risposta
   provvisoria: lo decide il Plan; i requisiti chiedono solo il requisito 2. Non blocca perché il
   `.tex` fisso e i tipi di blocco di m05 (`paragraph`, `heading`, `list`, `display_math`) non hanno
@@ -218,8 +213,8 @@ Con i test e il codice:
       `unit-tests (ubuntu-latest)`, `unit-tests (windows-latest)` e `unit-tests (macos-latest)`.
 - [ ] Il PDF fisso non c'è più: `git ls-files compiler/fixtures` non trova nulla, e
       `git grep -n -w -e FIXED_PDF -e FIXTURE_PDF -e fixtures -- compiler` non trova nulla, senza
-      eccezioni. Al commit `0660ef4` trova `compiler/fixtures/document.pdf` e 5 righe:
-      `compiler/Dockerfile:12`, `compiler/latex_compiler/api.py:9` e `:27`,
+      eccezioni. Al commit `3fe61ee` trova `compiler/fixtures/document.pdf` e 5 righe:
+      `compiler/Dockerfile:12`, `compiler/latex_compiler/api.py:8` e `:28`,
       `compiler/tests/unit/test_api.py:9` e `:20`.
 - [ ] `pipeline/fixtures/document.tex` esiste ancora e `/tex` lo restituisce invariato.
 - [ ] `git diff main -- web` è vuoto.
