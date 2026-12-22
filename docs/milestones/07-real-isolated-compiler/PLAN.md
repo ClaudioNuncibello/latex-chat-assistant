@@ -429,3 +429,65 @@ Con i test e il codice:
 
 When a settled decision deviates from or extends this plan, append one line — the decision and its
 why — to `DECISIONS.md` beside this plan, the moment it's settled.
+
+## Tasks
+
+Ogni gruppo è un branch `m07-gK-slug` e una PR nel branch della milestone; ogni task è un commit su
+quel branch.
+
+### Group 1 — La pipeline mette il `detail` del `422` nel log del job fallito
+
+- *Depends on* nothing
+
+- [ ] **1.1 Mettere il `detail` del `422` nell'errore della pipeline** — passo 1
+  - *Done when* `test_compiler_client.py` e `test_api.py` coprono i casi del passo 1; da `pipeline/`,
+    `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check`
+    passano, con coverage almeno al 90%.
+  - *Satisfies* AC-9, AC-16
+  - *Commit* `feat(pipeline): include compiler error detail in failed job log`
+
+### Group 2 — Il compilatore compila davvero il `.tex` ricevuto
+
+- *Depends on* Group 1
+- *Try it* dalla radice, `docker compose up --build`; dalla pagina `ciao`, poi `apri`: il PDF è
+  compilato da pdflatex. Per un fallimento: aggiungere `\foo` nel corpo di
+  `pipeline/fixtures/document.tex`, `docker compose up --build -d pipeline`, reinviare: la pagina
+  mostra la riga di errore e `docker compose logs pipeline` mostra
+  `job <id> failed: compilation failed: line <n>: Undefined control sequence.`; poi rimettere il file
+  com'era.
+
+- [ ] **2.1 Scrivere il modulo che compila con pdflatex** — passo 2
+  - *Done when* `test_engine.py` copre i casi del passo 2 con il programma finto, senza TeX Live; da
+    `compiler/`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` e
+    `uv run ty check` passano, con coverage almeno al 90%.
+  - *Satisfies* AC-2, AC-6, AC-7, AC-8, AC-11, AC-16
+  - *Commit* `feat(compiler): add pdflatex engine with time and memory limits`
+
+- [ ] **2.2 Compilare davvero in `POST /compile` e togliere il PDF fisso** — passo 3
+  - *Done when* `test_api.py` copre i casi del passo 3; da `compiler/`, `uv run pytest`,
+    `uv run ruff check .`, `uv run ruff format --check .` e `uv run ty check` passano; le due ricerche
+    di AC-14 non trovano nulla; la verifica del passo 3 (`docker build`, `docker run`, `POST` con il
+    `.tex` fisso → `200` e un PDF, con `{"tex": ""}` → `422`) è fatta; il *Try it* del gruppo
+    funziona. AC-11 si vede sulla PR.
+  - *Satisfies* AC-1, AC-5, AC-6, AC-10, AC-11, AC-14, AC-15, AC-16
+  - *Commit* `feat(compiler): compile the received tex with pdflatex`
+
+### Group 3 — Il compilatore è isolato nel compose e i test di isolamento lo dimostrano
+
+- *Depends on* Group 2
+
+- [ ] **3.1 Isolare il compilatore nel compose** — passo 4
+  - *Done when* `docker compose config` è valido; con `docker compose up --build --wait -d` la pagina
+    produce il PDF e `docker inspect latex-chat-compiler-1` mostra i valori del passo 4 e solo la
+    rete `latex-chat_backend`.
+  - *Satisfies* AC-2, AC-3, AC-5
+  - *Commit* `feat(repo): isolate the compiler container in compose`
+
+- [ ] **3.2 Scrivere i test di isolamento e verificare la milestone** — passi 5–6
+  - *Done when* con il compose avviato, da `compiler/` `uv run pytest tests/e2e --no-cov` passa;
+    `AGENTS.md` ha le due righe del passo 5; le prove a mano del passo 6 sono fatte, quelle nel
+    browser dall'utente, e il loro esito è nella descrizione della PR; tutti i controlli di «Comandi»
+    passano in `compiler/` e in `pipeline/`; `git diff main -- web` e `git diff pipeline/fixtures`
+    sono vuoti.
+  - *Satisfies* AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-12, AC-13, AC-15, AC-16
+  - *Commit* `test(compiler): add container isolation e2e tests`
