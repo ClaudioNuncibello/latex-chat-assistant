@@ -375,7 +375,7 @@ Con il sistema avviato da `docker compose up --build`:
       prova», la frase con le lettere accentate giuste e l'integrale. Cambiata una parola di
       `pipeline/fixtures/document.tex` e ricostruita l'immagine della pipeline, il PDF mostra la
       parola nuova. → passi 3, 4, 6 (manual — leave unticked, report as pending)
-- [ ] AC-2 Il `PLAN.md` riporta i tempi misurati della prova nel container e i valori di tutti i
+- [x] AC-2 Il `PLAN.md` riporta i tempi misurati della prova nel container e i valori di tutti i
       limiti del requisito 15; il limite di tempo è più corto di 30 secondi. → Conventions (prova e
       valori dei limiti), passi 2, 4
 - [ ] AC-3 `docker inspect` del container `compiler` mostra filesystem in sola lettura, limiti di
@@ -476,7 +476,7 @@ quel branch.
 
 - *Depends on* Group 2
 
-- [ ] **3.1 Isolare il compilatore nel compose** — passo 4
+- [x] **3.1 Isolare il compilatore nel compose** — passo 4
   - *Done when* `docker compose config` è valido; con `docker compose up --build --wait -d` la pagina
     produce il PDF e `docker inspect latex-chat-compiler-1` mostra i valori del passo 4 e solo la
     rete `latex-chat_backend`.
