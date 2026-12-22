@@ -371,7 +371,7 @@ riceve i comandi degli e2e. `web` non cambia.
 
 Con il sistema avviato da `docker compose up --build`:
 
-- [ ] AC-1 Inviato `ciao` dalla pagina, l'allegato compare; `apri` mostra un PDF con «Documento di
+- [x] AC-1 Inviato `ciao` dalla pagina, l'allegato compare; `apri` mostra un PDF con «Documento di
       prova», la frase con le lettere accentate giuste e l'integrale. Cambiata una parola di
       `pipeline/fixtures/document.tex` e ricostruita l'immagine della pipeline, il PDF mostra la
       parola nuova. → passi 3, 4, 6 (manual — leave unticked, report as pending)
@@ -381,7 +381,7 @@ Con il sistema avviato da `docker compose up --build`:
 - [ ] AC-3 `docker inspect` del container `compiler` mostra filesystem in sola lettura, limiti di
       CPU e di memoria, e solo la rete `backend`. → passi 4, 6 (manual — leave unticked, report as
       pending)
-- [ ] AC-4 I test di `compiler/tests/e2e/` passano contro il compose, con il comando di `AGENTS.md`,
+- [x] AC-4 I test di `compiler/tests/e2e/` passano contro il compose, con il comando di `AGENTS.md`,
       e dimostrano: `\write18{touch <file>}` e `\input|"touch <file>"` non creano il file;
       `\input{/etc/passwd}` riceve `422` e il contenuto del file non compare nella risposta; da
       dentro il container `compiler` una connessione verso internet fallisce; una compilazione oltre
@@ -390,12 +390,12 @@ Con il sistema avviato da `docker compose up --build`:
 - [ ] AC-5 Senza rete verso internet in nessun momento (rete `backend` interna), il `.tex` fisso
       compila: il compilatore non scarica nulla. → passi 3, 4, 6 (manual — leave unticked, report as
       pending)
-- [ ] AC-6 Un `.tex` con un comando sconosciuto riceve `422`, `{"detail": "..."}` con il messaggio di
+- [x] AC-6 Un `.tex` con un comando sconosciuto riceve `422`, `{"detail": "..."}` con il messaggio di
       LaTeX e il numero di riga, al massimo 2000 caratteri, e nessun PDF; un `.tex` con un «overfull
       hbox» e nessun errore riceve `200`; `"tex": ""` riceve `422`. → passi 2, 3, 5
-- [ ] AC-7 Un `.tex` che esaurisce la memoria riceve `422`, e la richiesta successiva riceve `200`
+- [x] AC-7 Un `.tex` che esaurisce la memoria riceve `422`, e la richiesta successiva riceve `200`
       senza riavviare il container. → passi 2, 5
-- [ ] AC-8 Dopo ogni compilazione, riuscita o fallita, nello spazio temporaneo del compilatore non
+- [x] AC-8 Dopo ogni compilazione, riuscita o fallita, nello spazio temporaneo del compilatore non
       resta nessuna cartella di compilazione; `\openout` verso un percorso fuori dalla cartella non
       crea file. → passi 2, 5
 
@@ -411,17 +411,17 @@ Con i test e il codice:
 - [x] AC-11 Gli unit test del compilatore simulano il motore e passano senza TeX Live su
       `unit-tests (ubuntu-latest)`, `unit-tests (windows-latest)` e `unit-tests (macos-latest)`. →
       passi 2, 3 (la CI si vede sulla PR)
-- [ ] AC-12 `pipeline/fixtures/document.tex` esiste ancora e `/tex` lo restituisce invariato. →
+- [x] AC-12 `pipeline/fixtures/document.tex` esiste ancora e `/tex` lo restituisce invariato. →
       passo 6 (`test_tex_returns_the_source_as_utf8_text` e `test_fixed_tex_is_the_fixture` in
       `pipeline/tests/unit/test_api.py` restano)
-- [ ] AC-13 `git diff main -- web` è vuoto. → tutti i passi
+- [x] AC-13 `git diff main -- web` è vuoto. → tutti i passi
 - [x] AC-14 Il PDF fisso non c'è più: `git ls-files compiler/fixtures` non trova nulla, e
       `git grep -n -w -e FIXED_PDF -e FIXTURE_PDF -e fixtures -- compiler` non trova nulla, senza
       eccezioni. Al commit `3fe61ee` (uguale a `ee71083`) trova `compiler/fixtures/document.pdf` e 5
       righe: `compiler/Dockerfile:12`, `compiler/latex_compiler/api.py:8` e `:28`,
       `compiler/tests/unit/test_api.py:9` e `:20`. → passo 3 (e passo 5, che non introduce la parola)
-- [ ] AC-15 `ls -R /app` nell'immagine del compilatore non mostra `tests`. → passi 3, 6
-- [ ] AC-16 In `compiler/` e in `pipeline/` passano `uv run pytest`, `uv run ruff check .`,
+- [x] AC-15 `ls -R /app` nell'immagine del compilatore non mostra `tests`. → passi 3, 6
+- [x] AC-16 In `compiler/` e in `pipeline/` passano `uv run pytest`, `uv run ruff check .`,
       `uv run ruff format --check .` e `uv run ty check`, con coverage almeno al 90%. → passi 1, 2,
       3, 5
 
@@ -483,7 +483,7 @@ quel branch.
   - *Satisfies* AC-2, AC-3, AC-5
   - *Commit* `feat(repo): isolate the compiler container in compose`
 
-- [ ] **3.2 Scrivere i test di isolamento e verificare la milestone** — passi 5–6
+- [x] **3.2 Scrivere i test di isolamento e verificare la milestone** — passi 5–6
   - *Done when* con il compose avviato, da `compiler/` `uv run pytest tests/e2e --no-cov` passa;
     `AGENTS.md` ha le due righe del passo 5; le prove a mano del passo 6 sono fatte, quelle nel
     browser dall'utente, e il loro esito è nella descrizione della PR; tutti i controlli di «Comandi»

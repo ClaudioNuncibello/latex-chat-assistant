@@ -11,6 +11,7 @@ Python, dalla cartella della componente (`pipeline/`, `compiler/`):
 ```
 uv sync                      # installa le dipendenze, strumenti di sviluppo compresi
 uv run pytest                # unit test con coverage
+uv run pytest tests/e2e --no-cov  # solo da compiler/, con il compose avviato: test di isolamento
 uv run ruff check .          # lint
 uv run ruff format .         # formattazione (--check per solo verificare)
 uv run ty check              # controllo dei tipi
@@ -38,6 +39,7 @@ docker run --rm -p 127.0.0.1:8000:8000 latex-chat-pipeline   # http://127.0.0.1:
 docker build -t latex-chat-compiler compiler
 docker run --rm -p 127.0.0.1:8001:8000 latex-chat-compiler   # POST http://127.0.0.1:8001/compile
 docker compose up --build    # web, pipeline e compiler; pagina su http://127.0.0.1:8080
+docker compose up --build --wait -d   # avvia in sottofondo e aspetta i controlli di salute (prima degli e2e)
 docker compose down
 ```
 
