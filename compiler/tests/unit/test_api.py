@@ -33,6 +33,21 @@ def test_compile_returns_fixed_pdf(tex: str) -> None:
         pytest.param({"json": {"tex": None}}, id="tex-null"),
         pytest.param({"json": ["x"]}, id="json-array"),
         pytest.param({"json": "x"}, id="json-string"),
+        pytest.param(
+            {"content": b'{"tex": NaN}', "headers": {"Content-Type": "application/json"}},
+            id="tex-nan",
+        ),
+        pytest.param(
+            {
+                "content": b'{"tex": ["\\ud800"]}',
+                "headers": {"Content-Type": "application/json"},
+            },
+            id="tex-lone-surrogate",
+        ),
+        pytest.param(
+            {"content": b"\xff\xfe", "headers": {"Content-Type": "application/octet-stream"}},
+            id="binary-body",
+        ),
     ],
 )
 def test_compile_rejects_malformed_request(request_kwargs: dict[str, Any]) -> None:
