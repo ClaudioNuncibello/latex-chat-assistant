@@ -80,7 +80,7 @@ Nessuno.
 
 - [x] **AC-1** → Step 1: `@playwright/test` è presente come dipendenza per i test E2E in TypeScript in `tests/e2e/package.json`; `web/Dockerfile`, `pipeline/Dockerfile` e `compiler/Dockerfile` continuano a non includere test né Playwright.
 - [x] **AC-2** → Step 2: In `tests/e2e/system/skeleton.spec.ts` è presente il test dello skeleton che copre apertura pagina, saluto, invio testo, comparsa allegato, `apri` (`200` `application/pdf` in nuova scheda), `scarica PDF` (byte uguali a `compiler/fixtures/document.pdf`) e `scarica .tex` (testo UTF-8 uguale a `pipeline/fixtures/document.tex`).
-- [ ] **AC-3** → Steps 2, 3: Con `docker compose up --build -d` avviato in locale, il comando documentato in `AGENTS.md` («Comandi») esegue il test su Chromium e passa.
+- [x] **AC-3** → Steps 2, 3: Con `docker compose up --build -d` avviato in locale, il comando documentato in `AGENTS.md` («Comandi») esegue il test su Chromium e passa.
 - [ ] **AC-4** → Step 4 `(manual — leave unticked, report as pending)`: Il workflow `.github/workflows/e2e.yml` parte su ogni `pull_request` (e `push` su `main`) senza filtro `paths`, avvia il sistema con Docker Compose ed esegue con successo il test end-to-end sulla PR.
 - [ ] **AC-5** → Steps 1, 2, 3, 4: `npm run check`, `npm run test`, `npm run typecheck`, `npm run build` in `web/` e `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run ty check` in `pipeline/` e `compiler/` continuano a passare senza regressioni.
 

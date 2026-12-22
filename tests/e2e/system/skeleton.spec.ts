@@ -32,8 +32,10 @@ test("skeleton flow: send text, receive attachment, open and download PDF and te
   await expect(downloadPdfLink).toBeVisible();
   await expect(downloadTexLink).toBeVisible();
 
+  const openHref = await openLink.getAttribute("href");
+  expect(openHref).toMatch(/^\/api\/jobs\/[^/]+\/pdf$/);
   const [popup] = await Promise.all([page.waitForEvent("popup"), openLink.click()]);
-  const pdfResponse = await page.request.get(popup.url());
+  const pdfResponse = await page.request.get(openHref as string);
   expect(pdfResponse.status()).toBe(200);
   expect(pdfResponse.headers()["content-type"]).toContain("application/pdf");
   await popup.close();
