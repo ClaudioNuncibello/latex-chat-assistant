@@ -41,6 +41,15 @@ docker compose up --build    # web, pipeline e compiler; pagina su http://127.0.
 docker compose down
 ```
 
+End-to-end, dalla cartella `tests/e2e/` (serve Node 24 e `docker compose up --build -d --wait` attivo):
+
+```
+npm ci                               # installa Playwright e le dipendenze E2E
+npx playwright install chromium      # installa il browser Chromium (la prima volta)
+npm run typecheck                    # controllo dei tipi
+npm test                             # esegue i test end-to-end su Chromium
+```
+
 Un comando nuovo si aggiunge qui.
 
 ## Regole
