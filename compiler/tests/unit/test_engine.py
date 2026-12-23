@@ -11,6 +11,7 @@ import pytest
 from latex_compiler.engine import (
     DETAIL_MAX_CHARS,
     ENGINE_SETTINGS,
+    LOG_MAX_BYTES,
     MEMORY_LIMIT_BYTES,
     NO_MESSAGE_DETAIL,
     PDFLATEX_COMMAND,
@@ -148,10 +149,28 @@ def test_engine_environment_overrides_the_tex_settings(monkeypatch: pytest.Monke
     }
 
 
+def test_only_the_start_of_a_huge_log_is_read() -> None:
+    filler = "x\n" * (LOG_MAX_BYTES // 2)
+    tex = f"%%EXIT=1\n%%LOG\n! First error.\n{filler}! Late error.\n"
+
+    assert failure_of(tex) == "First error."
+
+
 def test_pdflatex_command_and_limits() -> None:
     assert PDFLATEX_COMMAND == (
         "prlimit",
         "--as=268435456",
+        "--",
+        "setpriv",
+        "--no-new-privs",
+        "--landlock-access=fs",
+        "--landlock-rule=path-beneath:execute,read-file:/usr/bin/pdftex",
+        "--landlock-rule=path-beneath:execute,read-file:/usr/lib",
+        "--landlock-rule=path-beneath:read-file:/etc/texmf",
+        "--landlock-rule=path-beneath:read-file:/usr/share/texmf",
+        "--landlock-rule=path-beneath:read-file:/usr/share/texlive/texmf-dist",
+        "--landlock-rule=path-beneath:read-file:/var/lib/texmf",
+        "--landlock-rule=path-beneath:read-file,write-file,make-reg,truncate:.",
         "--",
         "pdflatex",
         "-no-shell-escape",
@@ -172,6 +191,12 @@ def test_pdflatex_command_and_limits() -> None:
             "./document.tex:16: Undefined control sequence.\nl.16 \\foo\n",
             "line 16: Undefined control sequence.",
             id="file-line-error",
+        ),
+        pytest.param(
+            "!pdfTeX error: pdflatex (file ecrm1095): Font ecrm1095 at 600 not found\n"
+            " ==> Fatal error occurred, no output PDF file produced!\n",
+            "pdfTeX error: pdflatex (file ecrm1095): Font ecrm1095 at 600 not found",
+            id="pdftex-error",
         ),
         pytest.param(
             "./document.tex:4: Undefined control sequence.\nl.4 \\foo\n"

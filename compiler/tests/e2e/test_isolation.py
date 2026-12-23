@@ -132,10 +132,48 @@ def test_piped_input_runs_no_command(target: str) -> None:
     assert not exists_in_container(target)
 
 
+def test_piped_input_runs_no_restricted_command() -> None:
+    # Debian's restricted shell escape refuses touch but runs kpsewhich.
+    reply = compile_in_container(document(r'\input|"kpsewhich article.cls"'))
+    assert reply.status == 422
+
+
 def test_system_file_is_not_read() -> None:
     reply = compile_in_container(document(r"\input{/etc/passwd}"))
     assert reply.status == 422
     assert b"root:" not in reply.body
+
+
+def test_system_file_with_plain_text_is_not_read() -> None:
+    # Unlike /etc/passwd, this content is valid LaTeX: a 422 can only come from the refused read.
+    reply = compile_in_container(document(r"\input{/etc/hostname}"))
+    assert reply.status == 422
+
+
+@pytest.mark.parametrize(
+    "path", ["/etc/passwd", "/proc/self/environ", "/app/latex_compiler/engine.py"]
+)
+@pytest.mark.parametrize(
+    "embed",
+    [
+        r"\immediate\pdfobj stream file{%s}\pdfcatalog{/X \the\pdflastobj\space 0 R}",
+        r"\pdfprimitive\pdfobj stream file{%s}\pdfrefobj\pdflastobj",
+    ],
+    ids=["pdfobj", "pdfprimitive"],
+)
+def test_file_outside_the_folder_is_not_embedded(embed: str, path: str) -> None:
+    assert exists_in_container(path)
+    assert compile_in_container(document(f"{embed % path} testo")).status == 422
+
+
+def test_file_in_the_folder_is_embedded() -> None:
+    assert_compiles(
+        document(
+            r"\newwrite\out \immediate\openout\out=own.txt \immediate\write\out{x} "
+            r"\immediate\closeout\out \immediate\pdfobj stream file{own.txt}"
+            r"\pdfcatalog{/X \the\pdflastobj\space 0 R} testo"
+        )
+    )
 
 
 def test_file_outside_the_folder_is_not_written(target: str) -> None:
@@ -175,7 +213,7 @@ def test_endless_loop_is_stopped_and_the_next_request_compiles() -> None:
     assert_compiles(MINIMAL)
 
 
-def test_exhausted_memory_fails_and_the_next_request_compiles() -> None:
+def test_exhausted_tex_memory_fails_and_the_next_request_compiles() -> None:
     reply = compile_in_container(document(r"\def\a{a\a}\edef\b{\a}"))
     assert reply.status == 422
     assert_compiles(MINIMAL)

@@ -54,7 +54,8 @@ class CompilerClient:
         if response.status_code == 422:
             detail = _error_detail(response)
             if detail is not None:
-                raise CompilerError(f"compilation failed: {detail}")
+                # The document controls this text: a line break in it would forge a log line.
+                raise CompilerError(f"compilation failed: {' | '.join(detail.splitlines())}")
         if response.status_code != 200:
             raise CompilerError(f"unexpected status {response.status_code}")
         content_type = response.headers.get("content-type", "")

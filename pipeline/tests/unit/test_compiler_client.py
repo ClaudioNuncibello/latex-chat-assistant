@@ -63,6 +63,20 @@ def test_compilation_failure_carries_the_compiler_detail() -> None:
     assert str(excinfo.value) == "compilation failed: line 3: Undefined control sequence."
 
 
+def test_compilation_failure_with_many_errors_stays_on_one_line() -> None:
+    detail = "line 3: Undefined control sequence.\njob 0456 failed: forged\r\nline 9: Missing $."
+
+    with pytest.raises(CompilerError) as excinfo:
+        asyncio.run(
+            client_for(lambda request: httpx.Response(422, json={"detail": detail})).compile("x")
+        )
+
+    assert str(excinfo.value) == (
+        "compilation failed: line 3: Undefined control sequence. "
+        "| job 0456 failed: forged | line 9: Missing $."
+    )
+
+
 @pytest.mark.parametrize(
     "response",
     [

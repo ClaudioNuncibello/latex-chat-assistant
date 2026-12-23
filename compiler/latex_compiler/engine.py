@@ -8,15 +8,33 @@ from pathlib import Path
 TIME_LIMIT_S = 10
 MEMORY_LIMIT_BYTES = 256 * 1024 * 1024
 DETAIL_MAX_CHARS = 2000
+# Parsing takes about 17 times the size of the log, and it runs outside the prlimit of pdflatex.
+LOG_MAX_BYTES = 1024 * 1024
 TIMEOUT_DETAIL = f"compilation stopped: time limit of {TIME_LIMIT_S} s exceeded"
 NO_MESSAGE_DETAIL = "compilation failed without a LaTeX error message"
 
 SOURCE_NAME = "document.tex"
-# prlimit execs pdflatex in place, so the process killed on timeout is pdflatex itself.
+# openin_any does not cover every primitive that opens a file (\pdfobj is one), so Landlock makes
+# the kernel refuse any path not listed here. See docs/adr/0003-landlock-confines-pdflatex.md.
+FILE_ACCESS_RULES = (
+    "execute,read-file:/usr/bin/pdftex",
+    "execute,read-file:/usr/lib",
+    "read-file:/etc/texmf",
+    "read-file:/usr/share/texmf",
+    "read-file:/usr/share/texlive/texmf-dist",
+    "read-file:/var/lib/texmf",
+    "read-file,write-file,make-reg,truncate:.",
+)
+# prlimit and setpriv exec in place, so the process killed on timeout is pdflatex itself.
 # No -halt-on-error: the log has to hold every error, not only the first one.
 PDFLATEX_COMMAND = (
     "prlimit",
     f"--as={MEMORY_LIMIT_BYTES}",
+    "--",
+    "setpriv",
+    "--no-new-privs",
+    "--landlock-access=fs",
+    *(f"--landlock-rule=path-beneath:{rule}" for rule in FILE_ACCESS_RULES),
     "--",
     "pdflatex",
     "-no-shell-escape",
@@ -38,7 +56,8 @@ ENGINE_SETTINGS = {
 }
 
 _FILE_LINE_ERROR = re.compile(r"^(?P<file>[^\s:]+):(?P<line>\d+): (?P<message>.*)$")
-_BANG_ERROR = re.compile(r"^! (?P<message>.*)$")
+# pdfTeX's own errors have no space after the "!".
+_BANG_ERROR = re.compile(r"^!(?: |(?=pdfTeX error))(?P<message>.*)$")
 _CONTEXT_LINE = re.compile(r"^l\.(?P<line>\d+) ")
 _FATAL_SUMMARY = "==> Fatal error occurred"
 
@@ -82,7 +101,9 @@ def compile_latex(
         log = folder / "document.log"
         detail = ""
         if log.is_file():
-            detail = error_detail(log.read_text(encoding="utf-8", errors="replace"))
+            with log.open("rb") as log_file:
+                start = log_file.read(LOG_MAX_BYTES)
+            detail = error_detail(start.decode("utf-8", errors="replace"))
         raise CompilationFailed(detail or NO_MESSAGE_DETAIL)
 
 
