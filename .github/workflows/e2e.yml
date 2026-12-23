@@ -27,6 +27,10 @@ jobs:
         working-directory: tests/e2e
         run: npm ci
 
+      - name: Lint and check formatting
+        working-directory: tests/e2e
+        run: npm run check
+
       - name: Type check E2E tests
         working-directory: tests/e2e
         run: npm run typecheck

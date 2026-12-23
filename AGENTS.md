@@ -46,6 +46,8 @@ End-to-end, dalla cartella `tests/e2e/` (serve Node 24 e `docker compose up --bu
 ```
 npm ci                               # installa Playwright e le dipendenze E2E
 npx playwright install chromium      # installa il browser Chromium (la prima volta)
+npm run check                        # lint e formattazione con Biome, senza modificare i file
+npm run fix                          # applica formattazione e correzioni sicure di Biome
 npm run typecheck                    # controllo dei tipi
 npm test                             # esegue i test end-to-end su Chromium
 ```

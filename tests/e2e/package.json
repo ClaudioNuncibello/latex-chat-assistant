@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check": "biome ci",
+    "fix": "biome check --write",
     "test": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.59.0",
     "@types/node": "^24.0.0",
     "typescript": "^5.8.0"
