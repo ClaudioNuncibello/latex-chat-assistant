@@ -1,13 +1,21 @@
-from pathlib import Path
+from collections.abc import Callable
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, StrictStr
 
-FIXED_PDF = (Path(__file__).resolve().parents[1] / "fixtures" / "document.pdf").read_bytes()
+from latex_compiler.engine import CompilationFailed, compile_latex
 
 app = FastAPI()
+
+
+def get_compile_latex() -> Callable[[str], bytes]:
+    return compile_latex
+
+
+CompileLatexDep = Annotated[Callable[[str], bytes], Depends(get_compile_latex)]
 
 
 class CompileRequest(BaseModel):
@@ -23,6 +31,11 @@ async def reject_malformed_request(request: Request, exc: RequestValidationError
     return JSONResponse(status_code=400, content={"detail": errors})
 
 
+# A plain def, so FastAPI runs it in a worker thread and compilations don't block each other.
 @app.post("/compile")
-def compile_tex(request: CompileRequest) -> Response:
-    return Response(content=FIXED_PDF, media_type="application/pdf")
+def compile_tex(request: CompileRequest, compile_latex_fn: CompileLatexDep) -> Response:
+    try:
+        pdf = compile_latex_fn(request.tex)
+    except CompilationFailed as exc:
+        return JSONResponse(status_code=422, content={"detail": exc.detail})
+    return Response(content=pdf, media_type="application/pdf")

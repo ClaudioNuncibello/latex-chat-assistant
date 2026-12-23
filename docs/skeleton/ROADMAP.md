@@ -20,7 +20,7 @@ costruita è diversa dal mockup, vale la pagina: le differenze sono decisioni pr
 | — | Prova di `ollama` | — | fuori da `main` | da fare |
 | m05 | Conversione con LLM finto | m01 e la prova di `ollama`; l'ultimo task m04 | `pipeline`, `web` | da fare |
 | m06 | Modello vero | m05 | `pipeline`, compose, `web` | da fare |
-| m07 | Compilatore vero e isolato | m01; m03 per la parte sul job che fallisce | `compiler`, `pipeline` | da fare |
+| m07 | Compilatore vero e isolato | m01; m03 per la parte sul job che fallisce | `compiler`, `pipeline` | chiusa |
 | m08 | Stato del job | m05; le cause di fallimento m06 e m07 | `pipeline`, `web` | da fare |
 | m09 | Annulla e rigenera | m08 | `pipeline`, `web` | da fare |
 | m10 | Documento nella pagina | m03 | `web` | da fare |
@@ -33,9 +33,9 @@ dipendenza scritta per un solo task, come l'ultimo task di m05, blocca solo quel
 lavorano quindi in parallelo su milestone che non dipendono l'una dall'altra. Quando una milestone
 entra in `main`, chi ne ha un'altra aperta porta `main` nel suo branch prima di continuare.
 
-Da m01 a m04 si costruisce lo **skeleton**: tutti i container collegati, con pipeline e compilatore
-che non fanno ancora il lavoro vero. Traguardo: si scrive in chat, arriva il PDF allegato, si apre e
-si scaricano PDF e `.tex`.
+Da m01 a m04 si costruisce lo **skeleton**: tutti i container collegati, con la pipeline che non fa
+ancora il lavoro vero; il compilatore lo fa da m07. Traguardo: si scrive in chat, arriva il PDF
+allegato, si apre e si scaricano PDF e `.tex`.
 
 Dopo m01, la prova di `ollama` e m05, tranne il suo ultimo task, procedono in parallelo a m02, m03 e
 m04, sulla logica della pipeline. L'ultimo task di m05 aspetta m03 e m04; m06 viene dopo m05.
@@ -49,7 +49,8 @@ pipeline attraverso `web`.
 - **Compilatore**: `POST /compile` restituisce sempre lo stesso PDF, qualunque `.tex` riceva.
 - **I due file fissi**: il `.tex` della pipeline, con il testo qui sotto, e il PDF del compilatore,
   compilato da una persona su Overleaf da quel `.tex` (sul Mac di sviluppo non c'è LaTeX, e
-  nell'immagine del compilatore non c'è TeX Live). Se cambia uno dei due, si rigenera l'altro.
+  nell'immagine del compilatore non c'è TeX Live). Fino a m07, che toglie il PDF fisso, se cambia
+  uno dei due si rigenera l'altro.
 - **Compose** con i tre container; `ollama` non c'è ancora. Solo `web` pubblica una porta, su
   `127.0.0.1:8080`. `compiler` sta già nella rete interna senza internet.
 - **Inoltro di `/api/*`** da `web` alla pipeline.
@@ -166,13 +167,16 @@ Gli end-to-end con Playwright girano su ogni PR, come chiede il corso.
   `.tex`, con il sistema avviato dal compose.
 - Una GitHub Action avvia i container con il compose ed esegue gli end-to-end. Da qui gli
   end-to-end non si lanciano più solo a mano.
+- La stessa GitHub Action esegue anche i test di isolamento del compilatore, `compiler/tests/e2e/`,
+  che da m07 si lanciano a mano. Da confermare che Landlock funzioni sulla macchina della CI
+  (ADR 0003).
 - Test scritti in TypeScript, con la dipendenza `@playwright/test`, da approvare prima di
   aggiungerla.
 
 **Finito quando:**
 
 - il test passa in locale contro il sistema avviato dal compose, e il comando è documentato;
-- gli end-to-end partono sulla PR.
+- gli end-to-end partono sulla PR, compresi quelli di isolamento del compilatore.
 
 **Domande:**
 
@@ -231,8 +235,8 @@ passaggio in modo più chiaro», e il resto del documento si produce. Nessun cic
 
 **Note:**
 
-- Il compilatore resta fisso fino a m07: in questa milestone il PDF non cambia, la conversione si
-  vede nel `.tex`.
+- Il compilatore compila davvero da m07: quando la conversione è collegata ai job, il PDF segue il
+  `.tex` montato.
 - Gli end-to-end da qui in poi girano con l'LLM finto acceso.
 
 ## m06 Modello vero
@@ -252,7 +256,7 @@ con il modello scelto.
 | # | Domanda | Perché conta | Come si chiude |
 |---|---|---|---|
 | L3 | Dove si fissano `num_ctx`, `num_gpu`, `num_thread`, `keep_alive` quando Ollama è in container? | dall'ingresso `/v1` non passano per richiesta: vanno nel server (variabili del container, Modelfile, `gpus` nel compose) | la prova di `ollama`; si documenta in m06 |
-| L5 | Dove gira il server della demo, con quale hardware? | su Mac Docker non vede la GPU: il modello in container gira solo su CPU, più lento. Su Windows con GPU NVIDIA (WSL2) e su Linux con NVIDIA Container Toolkit sì | decisione del team; tempi misurati nella prova |
+| L5 | Dove gira il server della demo, con quale hardware? | su Mac Docker non vede la GPU: il modello in container gira solo su CPU, più lento. Su Windows con GPU NVIDIA (WSL2) e su Linux con NVIDIA Container Toolkit sì. In ogni caso serve un kernel Linux 6.2 o successivo (con Docker Desktop, quello della sua macchina virtuale): senza, ogni compilazione riceve `422` (ADR 0003) | decisione del team; tempi misurati nella prova |
 | L8 | Dove si tiene la chiave API? | mai nell'immagine, nel repo o nei log | variabile d'ambiente o secret di Docker |
 | L9 | Il modello (circa 2 GB) si scarica al primo avvio: chi lo scarica e dove? | primo avvio lento; nella CI non serve, perché usa l'LLM finto | volume del container `ollama` e comando documentato |
 | — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando il job si ferma? | se il flusso si chiude senza `succeeded`, la pagina mostra una riga di errore generica: la causa non si vede | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
@@ -280,9 +284,9 @@ falliscono.
 
 | # | Domanda | Come si chiude |
 |---|---|---|
-| A3 | Motore: `pdflatex` (come Overleaf) o `tectonic`? | prova nel container |
-| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando la compilazione fallisce? Se il flusso si chiude senza `succeeded`, mostra una riga di errore generica, senza la causa. | al Refine: un `failed` minimo in questa milestone, oppure m08 prima |
-| — | La pipeline aspetta il compilatore al massimo 30 secondi per l'intera chiamata: bastano con la compilazione vera? | al Refine |
+| A3 | Motore: `pdflatex` (come Overleaf) o `tectonic`? | chiusa: `pdflatex`, scelto dopo la prova nel container |
+| — | Fino a m08 non c'è l'evento `failed`: cosa riceve la pagina quando la compilazione fallisce? Se il flusso si chiude senza `succeeded`, mostra una riga di errore generica, senza la causa. | chiusa: in m07 la pagina mostra la riga di errore generica; `failed` arriva con m08 |
+| — | La pipeline aspetta il compilatore al massimo 30 secondi per l'intera chiamata: bastano con la compilazione vera? | chiusa: sì, il compilatore ferma una compilazione dopo 10 secondi |
 
 ## m08 Stato del job
 
@@ -314,6 +318,7 @@ La pagina mostra in ogni momento se il modello è occupato, a che punto è il jo
 | # | Domanda | Come si chiude |
 |---|---|---|
 | A6 | Forma esatta dell'API e degli eventi SSE oltre lo skeleton: nomi e dati degli stati intermedi e degli esiti | concordata tra chi fa la pagina e chi fa la pipeline |
+| — | Il compilatore risponde `422` sia per un errore LaTeX sia per il tempo scaduto, e cambia solo il testo di `detail`: come si distinguono le due cause? | al Refine |
 
 - Il pulsante «stato» della barra serve a chiedere alla pipeline su cosa sta lavorando, ma nessun
   ticket lo realizzava: entra in questa milestone?
