@@ -2,8 +2,8 @@
 
 Tre componenti nostre, ognuna in un container Docker: `web` serve la pagina chat, `pipeline`
 converte il testo in `.tex` con un modello linguistico (LLM), `compiler` compila il `.tex` in PDF in
-un ambiente isolato. Oggi il compose avvia `web`, `pipeline` e `compiler`, ma pipeline e
-compilatore non fanno ancora lavoro vero.
+un ambiente isolato. Oggi il compose avvia `web`, `pipeline` e `compiler`: il compilatore compila
+davvero il `.tex` che riceve, la pipeline non converte ancora il testo.
 
 ## Componenti
 
@@ -18,7 +18,7 @@ compilatore non fanno ancora lavoro vero.
 |---|---|---|---|
 | `web` | serve la pagina chat; inoltra le richieste del browser alla pipeline e le risposte al browser | non converte, non valida, non compila; non parla né con l'LLM né con il compilatore | chat che chiama la pipeline e mostra il PDF come allegato; inoltra `/api/*` alla pipeline |
 | `pipeline` | divide il testo in blocchi, chiede all'LLM la conversione un blocco alla volta, controlla il risultato, monta il `.tex`, lo manda al compilatore, tiene lo stato del job | non serve la pagina; non compila | risponde a `GET /api/status`, con `{"status": "ok"}`, a `POST /api/jobs` e a `GET /api/jobs/{id}/events`, `/pdf` e `/tex`; ignora il testo e manda al compilatore un `.tex` fisso |
-| `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | `POST /compile` restituisce sempre il PDF fisso; `400` per una richiesta malformata |
+| `compiler` | compila il `.tex` in un ambiente isolato e restituisce il PDF o l'errore | non conosce né la pagina né l'LLM; non ha rete | `POST /compile` compila con `pdflatex` il `.tex` ricevuto e restituisce il PDF; `422` con gli errori di LaTeX se la compilazione fallisce; `400` per una richiesta malformata |
 | `ollama` | server del modello locale, immagine ufficiale `ollama/ollama`, modelli in un volume | nessun codice nostro | non esiste |
 
 Il client verso l'LLM non è una componente: è un modulo della pipeline. `ollama` è un container di
@@ -88,11 +88,19 @@ PDF oppure l'errore.
 
 | Richiesta | Corpo | Risposta |
 |---|---|---|
-| `POST /compile` | `{"tex": "..."}` | `200` `application/pdf`; `400` per una richiesta malformata; `422` con l'errore del compilatore, riservato a quando si compilerà davvero |
+| `POST /compile` | `{"tex": "..."}` | `200` `application/pdf`; `400` per una richiesta malformata; `422` `{"detail": "<testo>"}` se la compilazione fallisce |
 
 Porta 8000, raggiungibile solo dalla rete Docker. La pipeline legge l'indirizzo dalla variabile
 d'ambiente `COMPILER_URL`, predefinito `http://compiler:8000`. Aspetta la risposta al massimo 30
-secondi per l'intera chiamata, poi il job non è riuscito.
+secondi per l'intera chiamata, poi il job non è riuscito; il compilatore ferma una compilazione
+prima, dopo 10 secondi.
+
+Il `detail` del `422` contiene solo i messaggi di errore di LaTeX, uno per riga, con il numero di
+riga del sorgente quando c'è (`line 16: Undefined control sequence.`): i primi, fino a 2000
+caratteri, mai il log completo. Due testi sono fissi: `compilation stopped: time limit of 10 s
+exceeded` per il tempo scaduto e `compilation failed without a LaTeX error message` quando non c'è
+nessun messaggio da riportare. La pipeline scrive il `detail` nel log del job non riuscito, con gli
+errori uniti da ` | `, così un documento non può creare righe di log false.
 
 ### Pipeline e LLM
 
@@ -208,7 +216,10 @@ end-to-end nella CI e allo sviluppo di `web` e `compiler` prima che la pipeline 
 
 ## `compiler`
 
-Python, con FastAPI eseguita da Uvicorn. TeX Live non c'è ancora.
+Python, con FastAPI eseguita da Uvicorn. Compila con `pdflatex`, in una sola passata, perché il
+documento non ha riferimenti incrociati. L'immagine installa tre pacchetti Debian di TeX Live,
+`texlive-latex-base`, `texlive-lang-italian` e `lmodern`, che bastano al preambolo fisso: un
+pacchetto LaTeX nuovo nel preambolo può richiederne altri.
 
 ```
 compiler/
@@ -217,13 +228,26 @@ compiler/
   .python-version
   Dockerfile
   .dockerignore
-  fixtures/
-    document.pdf          # il PDF fisso
   latex_compiler/
-    api.py
+    api.py                # le richieste HTTP
+    engine.py             # lancia pdflatex, con i limiti e le difese
   tests/
-    unit/
+    unit/                 # con un motore finto, senza TeX Live
+    e2e/                  # attacchi al compilatore avviato dal compose
 ```
+
+**In ogni avvio dell'immagine:**
+
+- ogni compilazione ha la sua cartella temporanea, cancellata alla fine con ogni esito;
+- un documento non esegue comandi (`-no-shell-escape`) e apre solo i file ammessi (ADR 0003);
+- una compilazione oltre i 10 secondi o i 256 MiB di memoria fallisce da sola, e il compilatore
+  risponde alla richiesta dopo;
+- del log di LaTeX si legge solo il primo MiB;
+- Uvicorn e `pdflatex` girano con un utente non privilegiato.
+
+**Solo nel compose:** filesystem in sola lettura tranne `/tmp`, che è limitato a 64 MiB; 1 CPU e
+512 MiB di memoria per il container; solo la rete interna `backend`. Il `docker run` di `AGENTS.md`
+non ha queste difese e serve allo sviluppo.
 
 ## Sicurezza
 
@@ -233,7 +257,7 @@ Il LaTeX prodotto dall'LLM non è attendibile, e neanche il testo dell'utente.
 |---|---|---|
 | Testo dell'utente | comandi LaTeX o istruzioni per il modello | il modello vede solo il blocco; la sua risposta passa dai controlli |
 | Risposta dell'LLM | `\write18`, `\input` di file, `\openout`, ridefinizioni | elenco di comandi vietati, rifiutati prima dell'assemblaggio; preambolo fisso |
-| Il `.tex` | lettura o scrittura di file dell'host, esecuzione di comandi, rete | compilazione solo nel container `compiler` |
+| Il `.tex` | lettura o scrittura di file dell'host, esecuzione di comandi, rete | compilazione solo nel container `compiler`, senza rete; `pdflatex` senza shell-escape e limitato da Landlock, con cui il kernel gli fa aprire solo la sua cartella, i file di TeX e `/usr/lib` (ADR 0003; serve Linux 6.2 o successivo) |
 | Server LLM | esposizione sulla rete | `ollama` raggiungibile solo dalla pipeline |
 
 ## Struttura del repo

@@ -29,7 +29,9 @@ npm run build                # build dei file statici
 npm run dev                  # server di sviluppo di Vite (non verificato)
 ```
 
-Container, dalla radice:
+Container, dalla radice. Il compilatore richiede un kernel Linux 6.2 o successivo, che con Docker
+Desktop è quello della sua macchina virtuale (`docker info --format '{{.KernelVersion}}'`): senza,
+ogni compilazione riceve `422` (ADR 0003).
 
 ```
 docker build -t latex-chat-web web
@@ -123,6 +125,11 @@ milestone dice cosa è stato consegnato, come verificarlo e cosa resta aperto.
 
 La descrizione della PR segue `.github/pull_request_template.md`: cosa cambia, come è stato testato
 (unit, end-to-end eseguiti o no, con esito), quali task realizza.
+
+### Testo non attendibile
+
+Il testo dell'utente, le risposte dell'LLM e i log di LaTeX possono essere enormi o contenere righe
+di log false: si limita quanto se ne legge, e si tolgono gli a capo da ciò che finisce nel log.
 
 ### Test
 
