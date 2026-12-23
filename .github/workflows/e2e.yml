@@ -1,0 +1,63 @@
+name: End-to-end
+
+# No `paths` filter: a skipped required check stays pending and blocks the merge
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install E2E dependencies
+        working-directory: tests/e2e
+        run: npm ci
+
+      - name: Lint and check formatting
+        working-directory: tests/e2e
+        run: npm run check
+
+      - name: Type check E2E tests
+        working-directory: tests/e2e
+        run: npm run typecheck
+
+      - name: Install Playwright Chromium
+        working-directory: tests/e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Start system with Docker Compose
+        run: docker compose up --build -d --wait
+
+      - name: Run E2E tests
+        working-directory: tests/e2e
+        run: npm test
+
+      - name: Upload Playwright artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: tests/e2e/test-results/
+          if-no-files-found: ignore
+
+      - name: Print Docker Compose logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop Docker Compose
+        if: always()
+        run: docker compose down --volumes
