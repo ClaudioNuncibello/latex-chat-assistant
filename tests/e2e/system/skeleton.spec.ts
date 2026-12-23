@@ -44,10 +44,7 @@ test("skeleton flow: send text, receive attachment, open and download PDF and te
   expect(pdfResponse.headers()["content-type"]).toContain("application/pdf");
   await popup.close();
 
-  const [pdfDownload] = await Promise.all([
-    page.waitForEvent("download"),
-    downloadPdfLink.click(),
-  ]);
+  const [pdfDownload] = await Promise.all([page.waitForEvent("download"), downloadPdfLink.click()]);
   expect(pdfDownload.suggestedFilename()).toBe("documento.pdf");
   const pdfPath = await pdfDownload.path();
   expect(pdfPath).not.toBeNull();
@@ -59,10 +56,7 @@ test("skeleton flow: send text, receive attachment, open and download PDF and te
     expect(pdfBytes.length).toBeGreaterThan(100);
   }
 
-  const [texDownload] = await Promise.all([
-    page.waitForEvent("download"),
-    downloadTexLink.click(),
-  ]);
+  const [texDownload] = await Promise.all([page.waitForEvent("download"), downloadTexLink.click()]);
   expect(texDownload.suggestedFilename()).toBe("documento.tex");
   const texPath = await texDownload.path();
   expect(texPath).not.toBeNull();
