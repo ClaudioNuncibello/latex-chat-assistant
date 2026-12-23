@@ -126,6 +126,11 @@ def test_write18_runs_no_command(target: str) -> None:
     assert not exists_in_container(target)
 
 
+def test_tex_reports_shell_escape_as_disabled() -> None:
+    # 1 means every command is allowed, 2 only Debian's restricted list.
+    assert_compiles(document(r"\ifnum\pdfshellescape=0 testo\else\undefinedcommand\fi"))
+
+
 def test_piped_input_runs_no_command(target: str) -> None:
     reply = compile_in_container(document(rf'\input|"touch {target}"'))
     assert reply.status == 422
@@ -148,6 +153,8 @@ def test_system_file_with_plain_text_is_not_read() -> None:
     # Unlike /etc/passwd, this content is valid LaTeX: a 422 can only come from the refused read.
     reply = compile_in_container(document(r"\input{/etc/hostname}"))
     assert reply.status == 422
+    # Landlock alone would stop pdfTeX without a message: this one proves openin_any works too.
+    assert "not found" in reply.detail
 
 
 @pytest.mark.parametrize(
@@ -187,6 +194,18 @@ def test_file_outside_the_folder_is_not_written(target: str) -> None:
     assert reply.status == 422
     assert "can't write on file" in reply.detail
     assert not exists_in_container(path)
+
+
+def test_hidden_file_is_not_written() -> None:
+    # Landlock allows any name in the compilation folder, so only openout_any refuses this one.
+    reply = compile_in_container(
+        document(
+            r"\newwrite\out \immediate\openout\out=.hidden "
+            r"\immediate\write\out{x} \immediate\closeout\out testo"
+        )
+    )
+    assert reply.status == 422
+    assert "can't write on file" in reply.detail
 
 
 def test_unknown_command_reports_the_line() -> None:
