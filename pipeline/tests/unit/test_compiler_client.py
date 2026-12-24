@@ -53,6 +53,44 @@ def test_error_status_raises_compiler_error() -> None:
         asyncio.run(client_for(handler).compile("x"))
 
 
+def test_compilation_failure_carries_the_compiler_detail() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(422, json={"detail": "line 3: Undefined control sequence."})
+
+    with pytest.raises(CompilerError) as excinfo:
+        asyncio.run(client_for(handler).compile("x"))
+
+    assert str(excinfo.value) == "compilation failed: line 3: Undefined control sequence."
+
+
+def test_compilation_failure_with_many_errors_stays_on_one_line() -> None:
+    detail = "line 3: Undefined control sequence.\njob 0456 failed: forged\r\nline 9: Missing $."
+
+    with pytest.raises(CompilerError) as excinfo:
+        asyncio.run(
+            client_for(lambda request: httpx.Response(422, json={"detail": detail})).compile("x")
+        )
+
+    assert str(excinfo.value) == (
+        "compilation failed: line 3: Undefined control sequence. "
+        "| job 0456 failed: forged | line 9: Missing $."
+    )
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param(httpx.Response(422, content=b"not json"), id="not-json"),
+        pytest.param(httpx.Response(422, json={"detail": [{"msg": "x"}]}), id="detail-list"),
+    ],
+)
+def test_unreadable_compilation_failure_reports_the_status(response: httpx.Response) -> None:
+    with pytest.raises(CompilerError) as excinfo:
+        asyncio.run(client_for(lambda request: response).compile("x"))
+
+    assert str(excinfo.value) == "unexpected status 422"
+
+
 def test_json_answer_with_ok_status_raises_compiler_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"pdf": "missing"})

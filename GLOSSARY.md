@@ -18,9 +18,9 @@ La fonte del modello scelta dall'utente: l'API di un gestore oppure il modello l
 _Evitare_: motore; «backend» nel senso di codice lato server
 
 **Skeleton**:
-Il sistema con tutte le **Componenti** collegate ma senza la logica vera: la pipeline è in
-**modalità *pass*** e il compilatore restituisce sempre lo stesso PDF. Non è la fase Skeleton del
-workflow, che dà il nome alla cartella `docs/skeleton/`.
+Il sistema con tutte le **Componenti** collegate, ma con la pipeline ancora in **modalità *pass***:
+il documento è sempre lo stesso, qualunque testo si scriva. Non è la fase Skeleton del workflow, che
+dà il nome alla cartella `docs/skeleton/`.
 _Evitare_: scheletro
 
 **Modalità *pass***:

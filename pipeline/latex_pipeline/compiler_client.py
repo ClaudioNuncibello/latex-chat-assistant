@@ -14,6 +14,15 @@ class CompilerError(Exception):
     """The compiler did not return a PDF."""
 
 
+def _error_detail(response: httpx.Response) -> str | None:
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    detail = body.get("detail") if isinstance(body, dict) else None
+    return detail if isinstance(detail, str) else None
+
+
 class CompilerClient:
     def __init__(
         self,
@@ -42,6 +51,11 @@ class CompilerClient:
         except httpx.HTTPError as exc:
             raise CompilerError(f"request failed: {exc!r}") from exc
 
+        if response.status_code == 422:
+            detail = _error_detail(response)
+            if detail is not None:
+                # The document controls this text: a line break in it would forge a log line.
+                raise CompilerError(f"compilation failed: {' | '.join(detail.splitlines())}")
         if response.status_code != 200:
             raise CompilerError(f"unexpected status {response.status_code}")
         content_type = response.headers.get("content-type", "")
