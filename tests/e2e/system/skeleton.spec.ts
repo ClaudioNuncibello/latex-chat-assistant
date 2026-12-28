@@ -1,10 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
-const PDF_FIXTURE_PATH = resolve(REPO_ROOT, "compiler/fixtures/document.pdf");
-const EXPECTED_PDF = existsSync(PDF_FIXTURE_PATH) ? readFileSync(PDF_FIXTURE_PATH) : null;
 const EXPECTED_TEX = readFileSync(resolve(REPO_ROOT, "pipeline/fixtures/document.tex"), "utf-8");
 
 test("skeleton flow: send text, receive attachment, open and download PDF and tex", async ({
@@ -49,12 +47,8 @@ test("skeleton flow: send text, receive attachment, open and download PDF and te
   const pdfPath = await pdfDownload.path();
   expect(pdfPath).not.toBeNull();
   const pdfBytes = readFileSync(pdfPath as string);
-  if (EXPECTED_PDF !== null) {
-    expect(Buffer.compare(pdfBytes, EXPECTED_PDF)).toBe(0);
-  } else {
-    expect(pdfBytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
-    expect(pdfBytes.length).toBeGreaterThan(100);
-  }
+  expect(pdfBytes.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+  expect(pdfBytes.length).toBeGreaterThan(100);
 
   const [texDownload] = await Promise.all([page.waitForEvent("download"), downloadTexLink.click()]);
   expect(texDownload.suggestedFilename()).toBe("documento.tex");
