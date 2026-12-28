@@ -151,8 +151,8 @@ di log false: si limita quanto se ne legge, e si tolgono gli a capo da ciò che 
   `web`: `web/src/<file>.tsx` → `web/tests/unit/test_<file>.tsx`, e lo stesso per i `.ts`).
 - Nessun test dipende da un modello vero: la pipeline si prova con l'LLM finto.
 - Le immagini Docker finali non contengono i test.
-- Gli end-to-end, finché non girano nella CI, si lanciano a mano quando una modifica tocca i punti
-  che coprono; l'esito si riporta nella PR.
+- Gli end-to-end girano nella CI su ogni PR (`e2e.yml`); in locale si lanciano comunque quando
+  serve verificare una modifica prima del push.
 
 ### Dipendenze
 

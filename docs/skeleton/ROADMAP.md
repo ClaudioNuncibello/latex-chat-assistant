@@ -16,7 +16,7 @@ costruita è diversa dal mockup, vale la pagina: le differenze sono decisioni pr
 | m01 | Container collegati | — | `pipeline`, `compiler`, `web`, compose | chiusa |
 | m02 | Chat nella pagina | — | `web` | chiusa |
 | m03 | Dal testo al PDF allegato (modalità *pass*) | m01, m02 | `pipeline`, `web` | chiusa |
-| m04 | End-to-end nella CI | m03 | end-to-end, CI | da fare |
+| m04 | End-to-end nella CI | m03 | end-to-end, CI | chiusa |
 | — | Prova di `ollama` | — | fuori da `main` | da fare |
 | m05 | Conversione con LLM finto | m01 e la prova di `ollama`; l'ultimo task m04 | `pipeline`, `web` | da fare |
 | m06 | Modello vero | m05 | `pipeline`, compose, `web` | da fare |
