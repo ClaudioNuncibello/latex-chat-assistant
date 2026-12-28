@@ -45,6 +45,17 @@ docker compose up --build --wait -d   # avvia in sottofondo e aspetta i controll
 docker compose down
 ```
 
+End-to-end, dalla cartella `tests/e2e/` (serve Node 24 e `docker compose up --build -d --wait` attivo):
+
+```
+npm ci                               # installa Playwright e le dipendenze E2E
+npx playwright install chromium      # installa il browser Chromium (la prima volta)
+npm run check                        # lint e formattazione con Biome, senza modificare i file
+npm run fix                          # applica formattazione e correzioni sicure di Biome
+npm run typecheck                    # controllo dei tipi
+npm test                             # esegue i test end-to-end su Chromium
+```
+
 Un comando nuovo si aggiunge qui.
 
 ## Regole
@@ -140,8 +151,8 @@ di log false: si limita quanto se ne legge, e si tolgono gli a capo da ciò che 
   `web`: `web/src/<file>.tsx` → `web/tests/unit/test_<file>.tsx`, e lo stesso per i `.ts`).
 - Nessun test dipende da un modello vero: la pipeline si prova con l'LLM finto.
 - Le immagini Docker finali non contengono i test.
-- Gli end-to-end, finché non girano nella CI, si lanciano a mano quando una modifica tocca i punti
-  che coprono; l'esito si riporta nella PR.
+- Gli end-to-end girano nella CI su ogni PR (`e2e.yml`); in locale si lanciano comunque quando
+  serve verificare una modifica prima del push.
 
 ### Dipendenze
 

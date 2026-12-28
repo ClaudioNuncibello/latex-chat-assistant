@@ -267,7 +267,7 @@ radice:
 
 - `docs/`: la documentazione;
 - `scripts/`: strumenti del repo, oggi non esiste;
-- `tests/`: test che non appartengono a una componente, oggi non esiste. `tests/unit/scripts/` per
+- `tests/`: test che non appartengono a una componente. `tests/unit/scripts/` (oggi non esiste) per
   i test degli script, `tests/e2e/system/` per i percorsi che attraversano più componenti.
 
 ### Python
@@ -297,15 +297,16 @@ decide quando arriva il primo script.
 
 ### CI
 
-Tre GitHub Action in `.github/workflows/` girano su ogni PR e su ogni push su `main`:
+Quattro GitHub Action in `.github/workflows/` girano su ogni PR e su ogni push su `main`:
 
 | File | Cosa esegue |
 |---|---|
 | `test.yml` | pytest con coverage per ogni componente Python, su Linux, Windows e macOS |
 | `lint.yml` | `ruff check`, `ruff format --check`, `ty check` per ogni componente Python |
 | `web.yml` | Biome, Vitest con coverage, controllo dei tipi |
+| `e2e.yml` | Biome, controllo dei tipi, avvio con `docker compose` e test end-to-end su Chromium |
 
-Per ora non eseguono gli end-to-end né la build Docker.
+Per ora non pubblicano ancora le immagini Docker su `ghcr.io` (m11).
 
 Il ruleset di `main` richiede `unit-tests (ubuntu-latest)`, `unit-tests (windows-latest)`, `lint` e
 `web`. `unit-tests (macos-latest)` gira su ogni PR ma non blocca il merge: a volte resta in coda
